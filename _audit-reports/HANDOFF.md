@@ -1,58 +1,54 @@
-# Passation — 28 novembre 2026, headers corrigés et proposition fiche produit
+# Passation — 28 novembre 2026, fiche produit implémentée et testée
 
 ## Où en est le travail
 
-**STOP publication : attendre l’essai personnel et un nouvel accord explicite du fondateur avant tout build store, upload ou examen. Les autorisations anciennes ne suffisent plus.**
+**STOP publication maintenu : attendre l’essai personnel et un nouvel accord explicite avant tout build store, upload ou examen. « Autorisation pour lancer le code » a validé l’implémentation de la fiche, pas une publication.**
 
-✅ Status bar et header alignés sur recherche texte/résultats visuels et deux headers admin présentant le même défaut ; preview photo explicitement blanche/dark. ✅ Espace de 8 pt avant la première notification retiré. ✅ Binaire Dev mis à jour sur l’iPhone, données conservées, recette physique passée. Détails et preuves : `V1-HEADER-SURFACES-2026-11-28.md`.
+✅ Fiche produit validée et implémentée : marque seule au-dessus du titre, catégorie courte et attributs regroupés dans Détails, Description titrée avec déclarations vendeur préservées, remise/suggestions regroupées, rythme 8/16/24. Prix, badges outline taille/état et CTA actuels conservés exactement. Skeleton adapté et titre des recommandations aligné. ✅ Installée uniquement dans Seconde Dev, données conservées, recette iPhone passée. Le fondateur peut maintenant l’essayer.
 
-✅ Petite proposition de fiche produit produite et inspectée : prix plus lisible, catégorie courte dans Détails, deux badges et rythme 8/16/24. **Proposition uniquement : aucun runtime fiche produit modifié.** Aperçu et contraintes : `V1-ARTICLE-LAYOUT-PROPOSAL-2026-11-28.md`. Attendre le retour du fondateur avant de l’appliquer.
+Commits : `81c39a5b` (fiche produit), `18fef942` (status bars/notifications), `7f4df608` (préparation caméra/retrait loading), `032eab29` (premiers correctifs Home/caméra/profil). Sauvegarde finale de passation dans le commit suivant ; relever `git log` et l’upstream pour confirmer le push.
 
-✅ Correctifs caméra précédents conservés : préparation parallèle à l’admission, contrôles de session/persistance, course opacité, clavier et retrait du loading d’ouverture. L’appréciation personnelle du fondu350ms et la première vraie image caméra restent à qualifier ; ne pas annoncer une performance mesurée ou approuvée.
-
-Source autoritative SDK57 : `/tmp/seconde-v1-git-release-20261125`, branche `codex/v1-camera-profile-hotfix-20261128`. Commits antérieurs poussés :032eab29 (Home/caméra/profil),7f4df608 (latence + spinner). Relever `git log -1` pour la sauvegarde finale headers de cette session. Le runtime racine `/Users/aurelien/dev/Second` est SDK56 avec de nombreuses modifications du fondateur : **ne pas le modifier ni y copier le runtime candidat**. Préserver son Metro8081.
+Source autoritative SDK57 : `/tmp/seconde-v1-git-release-20261125`, branche `codex/v1-camera-profile-hotfix-20261128`. La racine `/Users/aurelien/dev/Second` reste SDK56, avec de nombreuses modifications du fondateur : **ne pas y modifier ou copier le runtime candidat**. Seuls les rapports sont synchronisés à la racine. Préserver son Metro8081.
 
 ## À lire en priorité
 
 | Fichier | Objet |
 |---|---|
-| `_audit-reports/V1-HEADER-SURFACES-2026-11-28.md` | Patch courant, recette iPhone, preuves de couleur et limites |
-| `_audit-reports/V1-ARTICLE-LAYOUT-PROPOSAL-2026-11-28.md` | Proposition uniquement, aperçu à données fictives et contraintes métier |
-| `_audit-reports/V1-SELL-CAMERA-LATENCY-2026-11-28.md` | Correction caméra et limites de performance/console |
-| `_audit-reports/V1-CAMERA-PROFILE-HOTFIX-2026-11-28.md` | Correctifs antérieurs et clients Dev invalidés |
+| `_audit-reports/V1-ARTICLE-LAYOUT-IMPLEMENTATION-2026-11-28.md` | Lot courant, exceptions prix/badges/CTA, tests et recette native |
+| `_audit-reports/V1-ARTICLE-LAYOUT-PROPOSAL-2026-11-28.md` | Validation exacte du fondateur en tête, proposition historique ensuite |
+| `_audit-reports/V1-HEADER-SURFACES-2026-11-28.md` | Correctifs précédents, preuves couleurs et notifications |
+| `_audit-reports/V1-SELL-CAMERA-LATENCY-2026-11-28.md` | Caméra, gardes et limites de performance/console |
+| `_audit-reports/V1-CAMERA-PROFILE-HOTFIX-2026-11-28.md` | Premiers correctifs et artefacts Dev invalidés |
 
 ## Baseline de santé
 
-Changement courant : appTSC0, frontières0, diffcheck0, ESLint ciblé0erreur/5warnings sur du code inchangé. Jest5suites/21testsPASS sortie0 : visualSearchCamera,visualSearchResults,SearchHeader,notificationCenterNavigation,adminShopActionContext. Recette physique enregistrée puis rejouée :21étapesPASS,0failed/errored/skipped,45,8s ; trois avertissements idleHome (arbre encore changeant). Les écrans suivants ont leurs propres gardes d’identité. Les deux admin ne sont pas qualifiés en natif.
+Exécuté pour la fiche : app TSC0, functions TSC0, frontières0, diffcheck0. Jest ciblé **3 suites / 25 tests PASS**, sortie0, aucun open handle ; Vitest app complet **33 fichiers / 356 tests PASS**, sortie0. ESLint runtime sans erreur/warning ; un warning indique seulement le test ignoré par sa config. Revue designer et comparaison des 14 styles protégés + SHA du composant CTA : PASS. Journaux `article-layout-*` dans le répertoire QA privé cité dans le rapport.
 
-Globales antérieures du patch caméra principal :231suites/2274testsJestPASS,33fichiers/356testsVitestappPASS,appTSC0,functionsTSC0,frontières0. Après suppression spinner seule :2suites/18testsPASS,TSC/lint0. Ne pas confondre avec une nouvelle exécution globale pour les couleurs : celle-ci n’est pas répétée, serveur/dépendances/règles inchangés. Backend global antérieur reste rouge59fichiersFAIL/100PASS/17skip,1061testsFAIL/1696PASS/186skip, subtree52813e2573d7486f2445fbe5850bf4e2d847dce8. Tout écart doit être investigué avant attribution au travail courant. Tests serveur/sécurité non rejoués pour le patch visuel.
+Native : marche avant 7/7, après **20/20 PASS**, 0 failed/errored/skipped, 36,8s. Home→fiche synthétique→détails/description/remise/vendeur→profil→retour fiche→CTA. Un avertissement idle Home connu ; autres idle passent. Premier mauvais tap sur recommandation et attente échouée conservés dans l’enregistrement brut privé, corrigés avant le replay final. Aucun verdict obtenu en conservant une attente échouée.
 
-## Artefact installé et recette
+Globales historiques, non réexécutées pour cette UI : Jest caméra 231 suites / 2274 tests PASS ; backend global rouge 59 fichiers FAIL / 100 PASS / 17 skip, 1061 tests FAIL / 1696 PASS / 186 skip, subtree functions `52813e2573d7486f2445fbe5850bf4e2d847dce8`. Serveur/règles/dépendances inchangés ; tests backend/sécurité non rejoués. Tout écart doit être investigué avant attribution au travail courant.
 
-Dernier client **v7-headers**, DevRelease `com.seconde.app.dev`, Firebase`seconde-dev`,QAtrue,paiement/livraison/commerce/émulateursfalse.1108fichiers runtime, sourceSHA3e325f48cb771348e1f555eb9a2752579ac1d0a6c6f960a2380c773443eef3fe,JS6c06729e20494043b02f8cff6679ec016cb1685401c6aeb78c0289869d12fe71. Identité native/HBC/signature et source inchangée pendant build PASS ; mise à jour sortie0, données conservées. Reçus privés `/tmp/seconde-v1-camera-profile-hotfix-20261128/{release-device-build-status-v7-headers.json,install-dev-headers-receipt.json}`. iPhone laissé sur HomeDev, appStore intacte.
+## Artefact réellement installé
 
-Résultats visuels : status250/248/244→255/255/255, headerblanc inchangé. Recherche texte après : blanc/blanc. Notifications status/header245/240/232 inchangés, première ligneY.130→.121 égale débutliste. Diffs, couleurs et replay privés dans le rapport ; aucun clic « Rechercher » ni upload photo pendant cette recette. Les captures sont des donnéesDev ; pas de média privé dansGit. Aperçu fiche produit durable dans le dossier visualizations cité dans le rapport.
+Dernier client **v7-article**, Dev Release `com.seconde.app.dev`, Firebase `seconde-dev`, QA true, paiements/livraison/commerce/émulateurs false. Source 1108 fichiers SHA `b8751a8ccc7fee6fff1f50dd934e74b15354a5cc269483340d119bdcf05fbcc9`, JS SHA `041c0c2548f17e2d99b9dc6243ec6af23c572af308efd4a73f56f6e0d593e464`. Source inchangée avant/pendant/après build, identité native/HBC/signature PASS, installation CoreDevice0 avec données conservées. Reçus dans `/tmp/seconde-v1-camera-profile-hotfix-20261128/` : `release-device-build-status-v7-article.json`, `release-embedded-environment-v7-article.json`, `install-dev-article-receipt.json`.
+
+La zone native des boutons est pixel-identique à la baseline : 0 différence sur 317148 pixels ; diff général sous galerie 2,59 %. Fiche et profil inspectés sur iPhone ; appareil laissé dans Seconde Dev sur la fiche test. Fixture sans marque/couleurs/matières, cas correspondants testés au composant. Dynamic Type grand non exercé en natif, pas de réglage OS changé. Aucun achat, offre, message, favori ou publication créé ; lectures et compteurs de vues Dev habituels.
 
 ## Ce qui reste à faire
 
-1. Le fondateur doit juger les corrections dans SecondeDev et la proposition de fiche produit. Aucune demande bloquante n’est en attente. Aucun GOstores reçu.
-2. Si la proposition est retenue, implémenter son périmètre dans le candidat SDK57 et tester sans retirer déclarations hygiène/défauts/retouches ni changer actions/contrats.
-3. Qualifier personnellement la caméra à froid et l’animation avec une scène éclairée avant toute affirmation de fluidité. La console devicectl a échoué précédemment avecCoreDevice3 : zéro métriqueSELL, absence d’erreur non prouvée.
-4. Seulement après nouvel accord explicite, relever compteurs et préparer nouveaux builds depuis code final. Les anciens helpers sont figés032e/43, périmés. Android1.0.3(22)job2f39e5a4-a197-4ee4-84ff-66462e903ad5CANCELED ; iOS43interrompu sansIPA, signature temporaire nettoyée. Versions liveApple1.0.2(42)/Google1.0.2(21) intactes. BrouillonsApple1.0.3a28e24c7-57a4-4bbb-a02b-8c5f8c97543f buildnull,Playrelease5 sansnouvelAAB.
+1. Recueillir l’essai du fondateur sur la fiche et les correctifs déjà installés. Il veut conserver prix, badges et boutons actuels ; ne pas reprendre les couleurs ou aplats du mockup initial.
+2. Caméra : garder l’objectif d’ouverture naturelle sans loading. Fondu350ms et première vraie image à froid toujours à qualifier personnellement avec scène éclairée. La console devicectl précédente a échoué avec CoreDevice3 : zéro métrique SELL, aucune absence d’erreur prouvée. La V6 à0,87s n’était pas un benchmark V7.
+3. Seulement après un GO explicite, relever les compteurs et préparer de nouveaux builds depuis le code final. Helpers historiques figés sur032e/43, périmés. Android1.0.3(22), job `2f39e5a4-a197-4ee4-84ff-66462e903ad5`, annulé ; iOS43 interrompu sans IPA et signature temporaire nettoyée. Versions live Apple1.0.2(42)/Google1.0.2(21) intactes. Brouillons Apple1.0.3 `a28e24c7-57a4-4bbb-a02b-8c5f8c97543f` buildnull et Playrelease5 sans nouveau AAB.
 
 ## Pièges à conserver
 
-- Vérifier les affirmations d’agents avant d’agir, surtout avant suppression. Réactiver un agent terminé avec `followup_task`, pas `send_message` seul.
-- Hooks auto-commit actifs, ne pas les désactiver ni réécrire l’historique. Pas reset/clean/checkout destructif sans stash et accord. Push explicitement autorisé dans ce chat ; nouveaux builds de publication suspendus. Aucun firebase--force.
-- Ne pas toucher natifs à la main : app.config/prebuild. Garder cacheVersionMetro salée par env et garde Application.applicationId avant SDK. Les anciens V1–V3 Dev embarquaient duJSProd et sont invalidés ; pas de compte/secret/contenuProd à copierDev.
-- TSC ne voit pas chaînesjest.mock/importstype ni assertionsUI après déplacements. Pas de déplacement dans le patch courant. `.claude/skills/*` peut lier `.agents/skills/*` : lire avant écrire.
-- Arbre AX peut exposer Home derrière une caméra masquée. Vérifier vraie image avant toucher : ancienne coordonnée Vendre peut devenir le déclencheur. Prompts système : enregistrer springboard, puis réenregistrerDev.
-- Preview ≠ admission : conserver gardes UID/objetSDK/génération/focus, fermeture irréversible et RPCfrais avant actions. Pas de caméra permanenteHome ni spinner d’ouverture réintroduit.
-- ScreenshotdiffArgent **exclut la statusbar** : compléter par couleurs des PNG. Durée outil/await ≠ latence app. Ne pas diffuser vidéoAuth brute, capturessaisiesecrètes ou imagesprivées. Résoudre placeholdersArgent depuis root`.argent/secrets.env`, jamais copier identifiants dansYAML.
-- Aucun takeover navigateur en attente, aucun nouveau recorder/profiler/réseau actif. Ne pas arrêter les transports d’autres agents ni le Metro utilisateur.
+- Vérifier les affirmations d’agents, surtout avant suppression. Agent terminé : réactiver avec `followup_task`, pas `send_message` seul. `status_bar_notifications_fix` et `product_page_proposal` ont terminé ce lot.
+- Hooks auto-commit actifs, ne pas les désactiver ni réécrire l’historique. Pas de reset/clean/checkout destructif sans stash et accord. Push explicitement autorisé dans ce chat ; nouvelles publications suspendues. Aucun firebase--force.
+- Natifs via app.config/prebuild uniquement. Garder cacheVersion Metro salée par env et garde `Application.applicationId` avant SDK. Anciens V1–V3 Dev embarquant JSProd invalidés ; aucune copie de contenu, compte ou secret Prod vers Dev.
+- TSC ne voit pas chaînes jest.mock/imports type ni assertions UI après déplacement ; aucun déplacement dans ce lot. `.claude/skills/*` peut lier `.agents/skills/*` : lire avant écrire.
+- Arbre AX et screenshot peuvent être décalés pendant un scroll. Attendre idle, relire AX puis viser le sélecteur. Le final utilise `scroll-to` et bouton borné à `article-seller-section`. Home présent dans AX n’exclut pas une caméra au-dessus. Prompts système : enregistrer springboard puis Dev.
+- Preview caméra ≠ admission : conserver UID/objet SDK/génération/focus, fermeture irréversible et RPC frais avant actions. Pas de caméra permanente Home ni spinner d’ouverture.
+- Screenshotdiff Argent exclut la status bar : compléter par analyse couleur. Durée outil/await ≠ latence app. Ne pas diffuser vidéo Auth brute ou captures de saisie secrète ; secrets Argent résolus depuis root `.argent/secrets.env`, jamais dans YAML.
+- Aucun takeover navigateur, recorder, profiler ou capture réseau actif. Ne pas arrêter les transports d’autres agents ni le Metro utilisateur. Aucune nouvelle infrastructure, clé, analytics ou modification serveur ajoutée.
 
-Reçu effacementProd historique expire25décembre2026à22:55UTC, nonrenouveléici. Aucun Datadog, serviceanalytique, clé, infrastructure ou déploiementserveur ajouté.
-
-## Attente du fondateur et skills
-
-Il veut une caméra naturelle sans loading, des headers/statusbars cohérents, aucune marge inutile avant notifications, et **une petite proposition** pour la pageproduit avant modification. Skills utilisées : RNbestpractices, guidesArgent,emil-design-eng,second-handoff. Agents de cette session `status_bar_notifications_fix` et `product_page_proposal` terminés. Ne pas confondre validation technique et essai/feu vert du fondateur.
+Reçu d’effacement Prod historique expirant le25décembre2026à22:55UTC, non renouvelé ici. Skills utilisées : react-native-best-practices, emil-design-eng, guides Argent, second-handoff. L’essai technique ne remplace pas le feu vert du fondateur pour les stores.
