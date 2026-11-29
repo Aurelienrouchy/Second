@@ -7,7 +7,7 @@ import React from 'react';
 import { Dimensions, StyleSheet, View } from 'react-native';
 
 import { Skeleton, SkeletonAvatar, SkeletonText } from '@/components/ui';
-import { colors, radius, spacing } from '@/constants/theme';
+import { colors, radius, sizing, spacing } from '@/constants/theme';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const GRID_GAP = 2;
@@ -20,7 +20,7 @@ export const ProfileSkeleton = React.memo(function ProfileSkeleton() {
       {/* Header skeleton */}
       <View style={styles.headerZone}>
         <View style={styles.avatarRow}>
-          <SkeletonAvatar size={80} />
+          <SkeletonAvatar size={sizing.avatarXXL} />
           <View style={styles.nameCol}>
             <Skeleton width="70%" height={22} />
             <Skeleton width="40%" height={14} style={styles.gap} />
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
   headerZone: {
     backgroundColor: colors.cream,
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
+    paddingBottom: spacing.md,
   },
   avatarRow: {
     flexDirection: 'row',

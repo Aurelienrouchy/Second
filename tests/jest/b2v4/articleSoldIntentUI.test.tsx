@@ -53,7 +53,40 @@ it('V4-UI01 old actual Alert after same-id Query refetch cannot mutate or observ
 it('V4-UI02 old actual owner menu after same-id Query refetch cannot open a new intention',async()=>{const screen=await mount();fireEvent.press(screen.getByTestId('actual-owner-menu'));const [options,run]=menu.mock.calls.at(-1)! as [{options:string[]},(i:number)=>void];await refreshSold(screen);await act(async()=>run(options.options.findIndex(s=>s.includes('vendu'))));expect(mutations()).toHaveLength(0);expect(dispatch).not.toHaveBeenCalled();expect(alerts.mock.calls.filter(([title])=>title==='Marquer comme vendu ?')).toEqual([]);});
 
 it('V4-UI03 current confirmation observes before presentation; two opposite gestures each get a fresh revision and ACK',async()=>{
- const screen=await mount();const confirm=await confirmation(screen);expect(dispatch.mock.calls.map(([p])=>p.operation)).toEqual(['observe']);await act(async()=>confirm());await waitFor(()=>expect(screen.getByTestId('actual-status')).toHaveTextContent('sold'));await waitFor(()=>expect(mockTrack.mock.calls.filter(([n])=>n==='article_sold_toggled')).toHaveLength(1));choice(screen,'Remettre');await waitFor(()=>expect(screen.getByTestId('actual-status')).toHaveTextContent('listed'));expect(mutations()).toHaveLength(2);const [first,second]=mutations().map(([p])=>p);expect(second.requestId).not.toBe(first.requestId);expect(second.expectedRevision).not.toBe(first.expectedRevision);expect(mockTrack.mock.calls.filter(([n])=>n==='article_sold_toggled')).toHaveLength(2);
+ const screen=await mount();
+ const serverReadCount=()=>mockRead.mock.calls.filter(([, ,options])=>options?.source==='server').length;
+ const waitForSettledReceipt=async(isSold:boolean,previousServerReads:number)=>{
+  await waitFor(()=>{
+   // ACK tracking precedes the asynchronous cache reconciliation. A fresh
+   // gesture must use the server-refreshed, idle source displayed by the route.
+   expect(serverReadCount()).toBeGreaterThan(previousServerReads);
+   const active=client.getQueryCache().findAll({queryKey:queryKeys.articles.detail('item')})
+    .find(query=>query.getObserversCount()>0);
+   expect(active?.state).toMatchObject({status:'success',fetchStatus:'idle',isInvalidated:false});
+   expect(active?.state.data).toMatchObject({id:'item',isSold});
+   expect(screen.getByTestId('actual-status')).toHaveTextContent(isSold?'sold':'listed');
+  });
+ };
+ const initialServerReads=serverReadCount();
+ const confirm=await confirmation(screen);
+ expect(dispatch.mock.calls.map(([p])=>p.operation)).toEqual(['observe']);
+ await act(async()=>confirm());
+ await waitFor(()=>expect(screen.getByTestId('actual-status')).toHaveTextContent('sold'));
+ await waitFor(()=>expect(mockTrack.mock.calls.filter(([n])=>n==='article_sold_toggled')).toHaveLength(1));
+ await waitForSettledReceipt(true,initialServerReads);
+ const soldServerReads=serverReadCount();
+ choice(screen,'Remettre');
+ await waitForSettledReceipt(false,soldServerReads);
+ await waitFor(()=>expect(mockTrack.mock.calls.filter(([n])=>n==='article_sold_toggled')).toHaveLength(2));
+ expect(dispatch.mock.calls.map(([p])=>p.operation)).toEqual(['observe','set','observe','set']);
+ expect(mutations()).toHaveLength(2);
+ const [first,second]=mutations().map(([p])=>p);
+ expect(first).toMatchObject({expectedIsSold:false,desiredIsSold:true});
+ expect(second).toMatchObject({expectedIsSold:true,desiredIsSold:false});
+ expect(second.requestId).not.toBe(first.requestId);
+ expect(second.expectedRevision).not.toBe(first.expectedRevision);
+ const receipt=JSON.parse((await AsyncStorage.getItem(getEnvironmentStorageKey('article-sold:v1:I:item')))!);
+ expect(receipt).toMatchObject({intent:{requestId:second.requestId},proof:{kind:'applied',appliedIsSold:false},verifiedSold:false,receiptId:expect.any(String)});
 });
 it('V4-UI04 delayed observation after same-id refetch never presents stale confirmation and current action remains usable',async()=>{
  const screen=await mount();let release!:(v:unknown)=>void;dispatch.mockImplementationOnce(()=>new Promise(r=>{release=r;}));choice(screen,'vendu');await waitFor(()=>expect(release).toBeDefined());await refreshSold(screen);await act(async()=>release({data:{operation:'observe',articleId:'item',isSold:false,revision:'a'.repeat(64)}}));expect(mutations()).toHaveLength(0);expect(alerts.mock.calls.filter(([title])=>title==='Marquer comme vendu ?')).toEqual([]);choice(screen,'Remettre');await waitFor(()=>expect(screen.getByTestId('actual-status')).toHaveTextContent('listed'));expect(mutations()).toHaveLength(1);

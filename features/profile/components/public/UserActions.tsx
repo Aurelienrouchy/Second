@@ -75,8 +75,8 @@ const styles = StyleSheet.create({
   actionsRow: {
     flexDirection: 'row',
     gap: spacing.sm,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.lg,
+    paddingTop: 0,
+    paddingBottom: spacing.md,
     paddingHorizontal: spacing.lg,
     backgroundColor: colors.cream,
   },

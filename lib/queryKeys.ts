@@ -42,6 +42,7 @@ export const queryKeys = {
   users: {
     all: ['users'] as const,
     profile: (id: string) => ['users', id] as const,
+    publicProfile: (id: string) => ['users', 'publicProfile', id] as const,
     articles: (userId: string) => ['users', 'articles', userId] as const,
   },
   swaps: {

@@ -24,6 +24,7 @@ interface SectionHeaderProps {
   subtitle?: string; // kept for backwards compat but no longer rendered
   action?: string;
   onActionPress?: () => void;
+  compact?: boolean;
   testID?: string;
 }
 
@@ -36,6 +37,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   titleComponent,
   action,
   onActionPress,
+  compact = false,
   testID,
 }) => {
   const handleActionPress = () => {
@@ -46,7 +48,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   };
 
   return (
-    <View style={styles.container} testID={testID}>
+    <View style={[styles.container, compact && styles.compact]} testID={testID}>
       <View style={styles.headerContent}>
         <View style={styles.titleSection}>
           {titleComponent ? (
@@ -82,6 +84,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg, // 24px — matches maquette
     paddingTop: spacing.lg + spacing.xs, // 28px — matches maquette
     paddingBottom: spacing.md,
+  },
+  compact: {
+    paddingTop: spacing.sm,
   },
   headerContent: {
     flexDirection: 'row',

@@ -10,8 +10,19 @@ import {
 import { getStorage, connectStorageEmulator } from 'firebase/storage';
 import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Application from 'expo-application';
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import firebaseProjects from './firebaseProjects.json';
 import { runtimeEnvironment as environment } from './firebaseEnvironment';
+import { assertFirebaseNativeIdentity } from './firebaseNativeIdentity';
+
+assertFirebaseNativeIdentity({
+  platform: Platform.OS,
+  applicationId: Application.applicationId,
+  environment,
+  extra: Constants.expoConfig?.extra,
+});
 
 // Firebase public configuration is a single canonical tuple per project. Old
 // EXPO_PUBLIC_FIREBASE_* values cannot silently mix development and production.

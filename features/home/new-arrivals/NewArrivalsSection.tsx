@@ -57,6 +57,7 @@ const NewArrivalsSectionComponent: React.FC = () => {
     <View>
       <SectionHeader
         title="Nouveautés"
+        compact
         action="Voir tout"
         onActionPress={() =>
           router.push({

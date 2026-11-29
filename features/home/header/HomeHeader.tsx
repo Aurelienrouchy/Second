@@ -48,7 +48,8 @@ const HomeHeaderComponent: React.FC<HomeHeaderProps> = ({
           <Text style={styles.searchPlaceholder}>Rechercher...</Text>
         </Pressable>
 
-        <Pressable style={styles.headerButton} onPress={onCameraPress}>
+        <Pressable style={styles.headerButton} onPress={onCameraPress}
+          testID="home-visual-search" accessibilityRole="button" accessibilityLabel="Rechercher avec une photo">
           <Ionicons name="camera-outline" size={22} color={colors.charcoal} />
         </Pressable>
 

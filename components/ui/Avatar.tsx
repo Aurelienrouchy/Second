@@ -9,7 +9,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import React from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -71,11 +71,13 @@ export const Avatar: React.FC<AvatarProps> = ({
   testID,
 }) => {
   const config = sizeConfig[size];
+  const [imageState, setImageState] = useState({source, failed: false});
+  if (imageState.source !== source) setImageState({source, failed: false});
 
   // Get initial(s) from name
   const getInitials = (name?: string): string => {
-    if (!name) return '';
-    const parts = name.trim().split(' ');
+    if (!name?.trim()) return '';
+    const parts = name.trim().split(/\s+/);
     if (parts.length >= 2) {
       return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
     }
@@ -83,7 +85,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   };
 
   const initials = getInitials(name);
-  const hasImage = source && source.length > 0;
+  const hasImage = source && source.length > 0 && !(imageState.source === source && imageState.failed);
   const dim = config.dimension;
 
   return (
@@ -111,6 +113,7 @@ export const Avatar: React.FC<AvatarProps> = ({
             },
           ]}
           contentFit="cover"
+          onError={() => {setImageState(current => current.source === source ? {...current, failed: true} : current);}}
           transition={200}
           cachePolicy={source?.startsWith('data:') ? 'none' : 'memory-disk'}
         />

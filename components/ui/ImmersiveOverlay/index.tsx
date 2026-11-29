@@ -20,7 +20,6 @@ import { AppState, StyleSheet } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
-  useAnimatedReaction,
   withTiming,
   withSequence,
   withRepeat,
@@ -31,7 +30,6 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { getAuthSessionGeneration, useAuthStore } from '@/store/authStore';
-import { animations } from '@/constants/theme';
 
 import {
   useImmersiveOverlayStore,
@@ -61,11 +59,8 @@ interface OverlayCycle {
   layerReady: boolean;
   sceneReady: boolean;
   contentMounted: boolean;
-  contentLaidOut: boolean;
-  contentReady: boolean;
   prepared: boolean;
   entranceFinished: boolean;
-  preparedRevealFinished: boolean;
   closingGeneration?: number;
   isCurrent?: () => boolean;
   onDismiss?: () => void;
@@ -76,11 +71,6 @@ interface OverlayCycle {
 
 const EASE_IN_OUT = Easing.bezier(0.65, 0, 0.35, 1);
 const EASE_OUT_EXPO = Easing.bezier(0.22, 1, 0.36, 1);
-const PREPARED_REVEAL_TIME = animations.duration.normal;
-// Match the existing, eased gradient timeline at the start of its last 250ms.
-const PREPARED_REVEAL_START = EASE_IN_OUT.factory()(1 - PREPARED_REVEAL_TIME / ENTERING_TIME);
-const PREPARED_REVEAL_EASING = EASE_OUT_EXPO.factory();
-
 // ─── Hook: useImmersiveOverlay ──────────────────────────────────────────────
 
 /**
@@ -126,14 +116,11 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
     const breathe = useSharedValue(0);
 
     /**
-     * Content reveal: prepared camera content follows the entrance's tail;
-     * generic content retains its separate post-entrance reveal.
+     * Prepared controls appear after the bounded transition; only the native
+     * camera preview owns readiness. Generic content keeps its usual reveal.
      */
     const contentReveal = useSharedValue(0);
-    const preparedRevealCycle = useSharedValue(0);
-    const preparedRevealEligible = useSharedValue(false);
-    const preparedRevealOrigin = useSharedValue(-1);
-    const preparedRevealComplete = useSharedValue(false);
+    const entranceDeadline = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const isMounted = useRef(true);
     const nextCycleId = useRef(0);
@@ -148,6 +135,8 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
     } | null>(null);
 
     const resetAnimations = useCallback(() => {
+      if (entranceDeadline.current) clearTimeout(entranceDeadline.current);
+      entranceDeadline.current = null;
       cancelAnimation(overlayProgress);
       cancelAnimation(warpProgress);
       cancelAnimation(breathe);
@@ -156,12 +145,7 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
       warpProgress.set(0);
       breathe.set(0);
       contentReveal.set(0);
-      preparedRevealCycle.set(0);
-      preparedRevealEligible.set(false);
-      preparedRevealOrigin.set(-1);
-      preparedRevealComplete.set(false);
-    }, [overlayProgress, warpProgress, breathe, contentReveal, preparedRevealCycle,
-      preparedRevealEligible, preparedRevealOrigin, preparedRevealComplete]);
+    }, [overlayProgress, warpProgress, breathe, contentReveal]);
 
     const invalidateCycle = useCallback(() => {
       const cycle = activeCycle.current;
@@ -213,11 +197,8 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
           layerReady: false,
           sceneReady: false,
           contentMounted: false,
-          contentLaidOut: false,
-          contentReady: false,
           prepared: false,
           entranceFinished: false,
-          preparedRevealFinished: false,
           isCurrent: opts?.isCurrent,
           onDismiss: opts?.onDismiss,
         };
@@ -232,7 +213,6 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
             const cycle = getCurrentCycle(id);
             if (!cycle || cycle.phase === 'closing' || cycle.contentMounted) return false;
             cycle.prepared = false;
-            preparedRevealCycle.set(0);
             useImmersiveOverlayStore.getState().setContent(component);
             return true;
           },
@@ -240,7 +220,13 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
             const cycle = getCurrentCycle(id);
             if (!cycle || cycle.phase === 'closing' || cycle.contentMounted) return false;
             cycle.prepared = true;
-            preparedRevealCycle.set(id);
+            // A late admission still shows its screen immediately. Camera
+            // readiness only enables its shutter, never the whole surface.
+            if (cycle.entranceFinished) {
+              cycle.phase = 'ready';
+              contentReveal.set(1);
+              setRenderCycle(previous => previous?.id === id ? {...previous, prepareContent: true, visible: true} : previous);
+            }
             useImmersiveOverlayStore.getState().setPreparedContent(render);
             return true;
           },
@@ -250,72 +236,31 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
           },
         };
       },
-      [activate, invalidateCycle, getCurrentCycle, preparedRevealCycle]
-    );
-
-    const revealPreparedContent = useCallback((id: number) => {
-      const cycle = getCurrentCycle(id);
-      if (!cycle?.prepared || (cycle.phase !== 'entering' && cycle.phase !== 'content-layout')) return;
-      const eligible = cycle.contentMounted && cycle.contentLaidOut && cycle.contentReady;
-      preparedRevealEligible.set(eligible);
-      if (!eligible || !cycle.entranceFinished || !cycle.preparedRevealFinished) return;
-      cycle.phase = 'ready';
-      setRenderCycle(previous => previous?.id === id ? {...previous, visible: true} : previous);
-    }, [getCurrentCycle, preparedRevealEligible]);
-
-    const finishPreparedReveal = useCallback((id: number) => {
-      const cycle = getCurrentCycle(id);
-      if (!cycle?.prepared || cycle.phase === 'closing') return;
-      cycle.preparedRevealFinished = true;
-      revealPreparedContent(id);
-    }, [getCurrentCycle, revealPreparedContent]);
-
-    useAnimatedReaction(
-      () => ({id: preparedRevealCycle.get(), eligible: preparedRevealEligible.get(), progress: overlayProgress.get()}),
-      (current, previous) => {
-        if (!current.id || preparedRevealComplete.get()) return;
-        if (preparedRevealOrigin.get() < 0) {
-          if (!current.eligible || current.progress < PREPARED_REVEAL_START) return;
-          // Ready before the window follows its full tail; ready during it
-          // uses only the remaining gradient progression, ending at the same frame.
-          preparedRevealOrigin.set(previous?.eligible && previous.progress < PREPARED_REVEAL_START
-            ? PREPARED_REVEAL_START : current.progress);
-          if (current.progress >= 1) {
-            const id = current.id;
-            contentReveal.set(withTiming(1, {duration: PREPARED_REVEAL_TIME, easing: EASE_OUT_EXPO}, finished => {
-              if (finished && preparedRevealCycle.get() === id) {
-                preparedRevealComplete.set(true);
-                scheduleOnRN(finishPreparedReveal, id);
-              }
-            }));
-            return;
-          }
-        }
-        if (preparedRevealOrigin.get() < 1) {
-          const progress = Math.max(0, Math.min(1,
-            (current.progress - preparedRevealOrigin.get()) / (1 - preparedRevealOrigin.get())));
-          contentReveal.set(PREPARED_REVEAL_EASING(progress));
-          if (progress >= 1) {
-            preparedRevealComplete.set(true);
-            scheduleOnRN(finishPreparedReveal, current.id);
-          }
-        }
-      }
+      [activate, invalidateCycle, getCurrentCycle, contentReveal]
     );
 
     const finishEntrance = useCallback((id: number) => {
       const cycle = getCurrentCycle(id);
       if (cycle?.phase !== 'entering') return;
-      cycle.phase = 'content-layout';
+      if (entranceDeadline.current) clearTimeout(entranceDeadline.current);
+      entranceDeadline.current = null;
+      cycle.phase = cycle.prepared ? 'ready' : 'content-layout';
       cycle.entranceFinished = true;
-      setRenderCycle(previous => previous?.id === id ? {...previous, mountContent: true, entranceFinished: true} : previous);
-      revealPreparedContent(id);
-    }, [getCurrentCycle, revealPreparedContent]);
+      cancelAnimation(overlayProgress);
+      overlayProgress.set(1);
+      if (cycle.prepared) contentReveal.set(1);
+      setRenderCycle(previous => previous?.id === id ? {
+        ...previous, mountContent: true, entranceFinished: true, visible: cycle.prepared,
+      } : previous);
+    }, [getCurrentCycle, contentReveal, overlayProgress]);
 
     const startEntrance = useCallback((id: number) => {
       const cycle = getCurrentCycle(id);
-      if (cycle?.phase !== 'layout' || !cycle.layerReady || !cycle.sceneReady) return;
+      if (cycle?.phase !== 'layout' || !cycle.layerReady) return;
       cycle.phase = 'entering';
+      // The transition is decorative and bounded. A dropped UI-thread
+      // completion must not leave the permission/close controls hidden.
+      entranceDeadline.current = setTimeout(() => finishEntrance(id), ENTERING_TIME);
       startBreathing();
       overlayProgress.set(withTiming(1, {
         duration: ENTERING_TIME,
@@ -327,8 +272,8 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
         withTiming(1, { duration: 300, easing: EASE_IN_OUT }),
         withTiming(0, { duration: 1500, easing: EASE_OUT_EXPO })
       ));
-      // The qualified native scene and timeline start before opt-in content
-      // begins camera/draft work behind the entrance animation.
+      // Start preparation behind the transition; the decorative Skia scene
+      // may commit separately and must never hold the camera screen hostage.
       setRenderCycle(previous => previous?.id === id ? {...previous, prepareContent: true} : previous);
     }, [getCurrentCycle, startBreathing, overlayProgress, warpProgress, finishEntrance]);
 
@@ -348,18 +293,16 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
 
     const handleContentMounted = useCallback((id: number) => {
       const cycle = getCurrentCycle(id);
-      if (cycle && (cycle.phase === 'content-layout' || cycle.prepared && cycle.phase === 'entering')) {
+      if (cycle && (cycle.phase === 'content-layout' || cycle.prepared && cycle.phase !== 'closing')) {
         cycle.contentMounted = true;
-        revealPreparedContent(id);
       }
-    }, [getCurrentCycle, revealPreparedContent]);
+    }, [getCurrentCycle]);
 
-    const handlePreparedReady = useCallback((id: number, ready: boolean) => {
-      const cycle = getCurrentCycle(id);
-      if (!cycle?.prepared || cycle.phase === 'closing') return;
-      cycle.contentReady = ready;
-      revealPreparedContent(id);
-    }, [getCurrentCycle, revealPreparedContent]);
+    const handlePreparedReady = useCallback((id: number, _ready: boolean) => {
+      // Keep stale callbacks scoped to their opener; readiness is owned by
+      // the capture screen and never hides its controls.
+      getCurrentCycle(id);
+    }, [getCurrentCycle]);
 
     const finishReveal = useCallback((id: number) => {
       const cycle = getCurrentCycle(id);
@@ -369,8 +312,6 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
     const handleContentLayout = useCallback((id: number) => {
       const cycle = getCurrentCycle(id);
       if (cycle?.prepared && cycle.phase !== 'closing') {
-        cycle.contentLaidOut = true;
-        revealPreparedContent(id);
         return;
       }
       if (cycle?.phase !== 'content-layout') return;
@@ -381,7 +322,7 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
       }, (finished) => {
         if (finished) scheduleOnRN(finishReveal, id);
       }));
-    }, [getCurrentCycle, contentReveal, finishReveal, revealPreparedContent]);
+    }, [getCurrentCycle, contentReveal, finishReveal]);
 
     const finishDismiss = useCallback((id: number) => {
       const cycle = getCurrentCycle(id);
@@ -400,7 +341,8 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
         const cycle = getCurrentCycle(current.id);
         if (!cycle || cycle.phase === 'closing') return;
         cycle.phase = 'closing';
-        preparedRevealCycle.set(0);
+        if (entranceDeadline.current) clearTimeout(entranceDeadline.current);
+        entranceDeadline.current = null;
         setRenderCycle(previous => previous?.id === cycle.id ? {...previous, active: false} : previous);
         // Foreground revalidation can legitimately renew the same owner's
         // generation while using the camera/picker. Navigation belongs to the
@@ -444,7 +386,6 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
         breathe,
         getCurrentCycle,
         finishDismiss,
-        preparedRevealCycle,
       ]
     );
 

@@ -31,7 +31,7 @@ export default {
     "name": isProduction ? "Seconde" : "Seconde Dev",
     "slug": "seconde",
     "jsEngine": "hermes",
-    "version": isProduction ? "1.0.2" : "1.0.1",
+    "version": isProduction ? "1.0.3" : "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": appScheme,

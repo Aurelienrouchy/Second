@@ -326,15 +326,17 @@ function VisualSearchCameraComponent({
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-      <CameraView ref={cameraRef} style={styles.camera} facing={facing}>
+      <CameraView ref={cameraRef} style={styles.camera} facing={facing} />
         <View style={styles.overlay}>
           {/* Top controls */}
           <View style={[styles.topControls, { paddingTop: insets.top + 8 }]}>
-            <TouchableOpacity style={styles.closeButton} onPress={handleCancel}>
-              <Ionicons name="close" size={28} color="#FFFFFF" />
+            <TouchableOpacity style={styles.closeButton} onPress={handleCancel}
+              testID="visual-search-close" accessibilityRole="button" accessibilityLabel="Fermer la recherche visuelle">
+              <Ionicons name="close" size={28} color={colors.white} />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.flipButton} onPress={toggleCameraFacing}>
-              <Ionicons name="camera-reverse-outline" size={24} color="#FFFFFF" />
+            <TouchableOpacity style={styles.flipButton} onPress={toggleCameraFacing}
+              testID="visual-search-flip" accessibilityRole="button" accessibilityLabel="Retourner la caméra">
+              <Ionicons name="camera-reverse-outline" size={24} color={colors.white} />
             </TouchableOpacity>
           </View>
 
@@ -352,14 +354,17 @@ function VisualSearchCameraComponent({
 
           {/* Bottom controls */}
           <View style={[styles.bottomControls, { paddingBottom: insets.bottom + 16 }]}>
-            <TouchableOpacity style={styles.galleryButton} onPress={handleGalleryPress}>
-              <Ionicons name="images-outline" size={26} color="#FFFFFF" />
+            <TouchableOpacity style={styles.galleryButton} onPress={handleGalleryPress}
+              accessibilityRole="button" accessibilityLabel="Choisir une photo dans la galerie">
+              <Ionicons name="images-outline" size={26} color={colors.white} />
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.captureButton}
               onPress={handleCapture}
               disabled={isCapturing}
+              testID="visual-search-capture"
+              accessibilityRole="button"
               accessibilityLabel="Rechercher par photo"
             >
               {isCapturing ? (
@@ -374,7 +379,6 @@ function VisualSearchCameraComponent({
             </TouchableOpacity>
           </View>
         </View>
-      </CameraView>
     </View>
   );
 }
@@ -393,7 +397,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
   },
   camera: {
-    flex: 1,
+    ...StyleSheet.absoluteFill,
   },
   overlay: {
     flex: 1,

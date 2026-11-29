@@ -30,6 +30,7 @@ import { getAuthSessionGeneration, useAuthStore } from '@/store/authStore';
 import { staleTradeOperation } from '@/services/tradeOperation';
 import { track } from '@/lib/analytics';
 import { UserService } from '@/services/userService';
+import {invalidateUserProfileQueries} from '@/services/publicUserProfileService';
 import { colors, fonts, spacing, radius, sizing } from '@/constants/theme';
 import { Text, Label, Caption, ScreenHeader } from '@/components/ui';
 
@@ -209,8 +210,7 @@ export default function ProfileDetailsScreen() {
       current();
 
       queryClient.invalidateQueries({ queryKey: ['users', 'stats', user.id] });
-      queryClient.invalidateQueries({ queryKey: ['users', user.id] });
-      queryClient.invalidateQueries({ queryKey: ['userProfile', user.id] });
+      void invalidateUserProfileQueries(queryClient, owner.uid);
 
       track('profile_updated', {
         success: true,

@@ -9,6 +9,7 @@ import { MarketingConsentService } from '@/services/marketingConsentService';
 import { ArticlePrivacyService } from '@/services/articlePrivacyService';
 import { setAnalyticsEnabled, track } from '@/lib/analytics';
 import { UserService } from '@/services/userService';
+import {invalidateUserProfileQueries} from '@/services/publicUserProfileService';
 import { UserPreferences } from '@/types';
 import { colors, fonts, spacing, radius } from '@/constants/theme';
 import { Text, Caption, Label, ScreenHeader, Button, Input, Avatar } from '@/components/ui';
@@ -195,6 +196,7 @@ export default function PrivacySettingsScreen() {
       if (!context || !marketingContext.isCurrent(context.operation)) return;
       if (updates.analyticsConsent !== undefined) void setAnalyticsEnabled(updates.analyticsConsent);
       if (updates.showProfilePhoto !== undefined) {
+        void invalidateUserProfileQueries(queryClient, context.operation.session.uid, !updates.showProfilePhoto);
         track('privacy_setting_toggled', { setting_key: 'showProfilePhoto', new_value: updates.showProfilePhoto, success: true });
       }
       if (updates.aiProfilingConsent !== undefined) {

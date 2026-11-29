@@ -9,7 +9,8 @@
  */
 
 import React, { useCallback, useLayoutEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
 import Animated, {
@@ -19,8 +20,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useImmersiveOverlayStore } from '@/store/immersiveOverlayStore';
-import { spacing } from '@/constants/theme';
-import { Button } from '@/components/ui/Button';
+import { colors, spacing } from '@/constants/theme';
 
 import { Gradient } from './Gradient';
 
@@ -29,7 +29,7 @@ import { Gradient } from './Gradient';
 interface OverlayProps {
   progress: SharedValue<number>;
   breathe: SharedValue<number>;
-  /** Prepared content overlaps the entrance tail; generic content reveals afterward. */
+  /** Prepared controls appear after the transition; generic content fades in. */
   contentReveal: SharedValue<number>;
   cycleId: number | null;
   mountContent: boolean;
@@ -54,7 +54,7 @@ const Content: React.FC<{
   onMounted: () => void;
 }> = React.memo(function Content({ reveal, contentComponent, prepared, onMounted }) {
   useLayoutEffect(onMounted, [onMounted]);
-  // The prepared camera uses opacity alone while the gradient finishes.
+  // Prepared controls never wait for the preview's native readiness.
   const animatedStyles = useAnimatedStyle(() => prepared ? {opacity: reveal.value} : ({
     opacity: reveal.value,
     transform: [{ scale: interpolate(reveal.value, [0, 1], [1.03, 1]) }],
@@ -146,14 +146,15 @@ const Overlay: React.FC<OverlayProps> = React.memo(function Overlay({
           {(contentComponent == null && preparedContent == null || preparedContent != null && !contentVisible) && (
             <SafeAreaView edges={['top']} style={styles.pendingLayer} pointerEvents="box-none">
               <View style={styles.pendingControls}>
-                <Button
-                  variant="ghost"
-                  size="small"
+                <Pressable
+                  style={styles.pendingClose}
                   testID="immersive-overlay-cancel"
+                  accessibilityRole="button"
+                  accessibilityLabel="Fermer la vente"
                   onPress={() => onPendingCancel(cycleId)}
                 >
-                  Annuler
-                </Button>
+                  <Ionicons name="close" size={spacing.lg} color={colors.charcoal} />
+                </Pressable>
               </View>
             </SafeAreaView>
           )}
@@ -184,6 +185,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     marginTop: spacing.sm,
     marginRight: spacing.md,
+  },
+  pendingClose: {
+    padding: spacing.sm + spacing.xs,
   },
 });
 

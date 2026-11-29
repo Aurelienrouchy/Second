@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useInsertionEffect, useRef, useState } from 'react';
 import type { CameraMountError, CameraType } from 'expo-camera';
 
 type CaptureSession = { mountKey: string };
@@ -16,8 +16,19 @@ export function useSellCamera(enabled: boolean) {
   const readySession = useRef<string | null>(null);
   const captureSession = useRef<CaptureSession | null>(null);
   const active = useRef(enabled);
-  const wasEnabled = useRef(enabled);
+  const [wasEnabled, setWasEnabled] = useState(enabled);
   const failed = useRef(false);
+
+  // Select the resumed session before committing a native child. Doing this
+  // in a layout effect briefly mounted the previous key, then immediately
+  // replaced it: CameraX could bind/unbind two previews for one permission.
+  if (wasEnabled !== enabled) {
+    setWasEnabled(enabled);
+    setReady(false);
+    setTorchActive(false);
+    setIsCapturing(false);
+    if (enabled && !error) setSession(current => current + 1);
+  }
 
   const invalidate = useCallback(() => {
     currentSession.current = null;
@@ -26,21 +37,19 @@ export function useSellCamera(enabled: boolean) {
     setReady(false); setTorchActive(false); setIsCapturing(false);
   }, []);
 
-  useLayoutEffect(() => {
-    const resuming = enabled && !wasEnabled.current;
-    wasEnabled.current = enabled;
+  useInsertionEffect(() => {
+    // Native children can announce readiness during their commit, before a
+    // parent's layout effects. This phase only commits internal session guards:
+    // it reads no native view refs and performs no state updates.
     active.current = enabled;
-    if (!enabled || resuming) {
-      invalidate();
-      if (resuming && !failed.current) setSession(current => current + 1);
-    } else if (!failed.current) currentSession.current = mountKey;
+    currentSession.current = enabled && !failed.current ? mountKey : null;
     return () => {
       active.current = false;
       currentSession.current = null;
       readySession.current = null;
       captureSession.current = null;
     };
-  }, [enabled, mountKey, invalidate]);
+  }, [enabled, mountKey]);
 
   const onMountError = useCallback((nativeError?: CameraMountError) => {
     if (!active.current || currentSession.current !== mountKey) return;

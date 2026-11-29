@@ -19,11 +19,13 @@ import {
   Text,
   StyleSheet,
   Alert,
+  AppState,
+  Keyboard,
   type LayoutChangeEvent,
 } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, interpolate, Easing } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
-import { useRouter, useLocalSearchParams, useNavigation } from 'expo-router';
+import { useRouter, useLocalSearchParams, useNavigation, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
@@ -84,6 +86,33 @@ export default function CaptureScreen() {
   useLayoutEffect(() => { departureRevision.current += 1; }, [photos]);
   const isPhotoSourceCurrent = useCallback(() => captureMounted.current &&
     isSellActorSourceCurrent(getCurrentSource(), photoSource), [getCurrentSource, photoSource]);
+  useFocusEffect(useCallback(() => {
+    let focused = true;
+    let frame: number | undefined;
+    const cancelFrame = () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      frame = undefined;
+    };
+    const canDismiss = () => focused && navigation.isFocused() &&
+      AppState.currentState === 'active' && isPhotoSourceCurrent();
+    const dismissKeyboard = () => {
+      if (!canDismiss()) return;
+      cancelFrame();
+      Keyboard.dismiss();
+      // A permission sheet can restore the previous Auth text field after
+      // foregrounding. Repeat on the next frame, only for this focused camera.
+      frame = requestAnimationFrame(() => {
+        frame = undefined;
+        if (canDismiss()) Keyboard.dismiss();
+      });
+    };
+    const activity = AppState.addEventListener('change', state => {
+      if (state === 'active') dismissKeyboard();
+      else cancelFrame();
+    });
+    dismissKeyboard();
+    return () => { focused = false; cancelFrame(); activity.remove(); };
+  }, [navigation, isPhotoSourceCurrent]));
   const assertPhotoSourceCurrent = useCallback(() => {
     if (!isPhotoSourceCurrent()) throw staleTradeOperation();
     draftService.assertCurrentOwner(photoOwnerUid);

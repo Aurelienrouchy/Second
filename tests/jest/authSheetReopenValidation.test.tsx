@@ -1,5 +1,6 @@
 import React from 'react';
-import {Alert} from 'react-native';
+import {Alert, Keyboard} from 'react-native';
+import {router} from 'expo-router';
 import {act, cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react-native';
 import {useAuthSheetStore} from '@/store/authSheetStore';
 import {useAuthStore} from '@/store/authStore';
@@ -7,7 +8,11 @@ import {auth} from '@/config/firebaseConfig';
 import {AuthService} from '@/services/authService';
 import AuthBottomSheet from '@/features/auth/components/AuthBottomSheet';
 
-jest.mock('@/lib/analytics', () => ({track: jest.fn()}));
+jest.mock('@/lib/analytics', () => ({
+  track: jest.fn(), suspendAnalytics: jest.fn(), identifyUser: jest.fn(),
+  setAnalyticsUserConsent: jest.fn(async () => {}),
+}));
+jest.mock('@/services/authMergeService', () => ({mergeGuestDataIntoUser: jest.fn(async () => {})}));
 jest.mock('react-native-safe-area-context', () => ({useSafeAreaInsets: () => ({top: 0, left: 0, right: 0, bottom: 0})}));
 // Native boundary only: closed Gorhom sheets keep their React children mounted.
 // onNativeClose models its swipe/backdrop close callback, using the real store.
@@ -82,4 +87,40 @@ it('does not start concurrent auth or publish a previous-opening error after clo
   await act(async () => {fail(new Error('Erreur de la précédente ouverture'));});
   await waitFor(() => expect(screen.getByRole('button', {name: 'Se connecter'})).toBeEnabled());
   expect(Alert.alert).not.toHaveBeenCalled(); expect(signin).toHaveBeenCalledTimes(1);
+});
+
+it('dismisses the signin keyboard before handing off the pending sell action', async () => {
+  const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {});
+  const pendingSell = jest.fn();
+  jest.spyOn(AuthService, 'signInWithEmail').mockResolvedValueOnce({
+    id: 'synthetic-owner', email: 'synthetic@example.test', displayName: 'Synthetic',
+    dateOfBirth: '1995-01-01', createdAt: new Date(), isActive: true,
+  });
+  act(() => useAuthSheetStore.getState().show('Connectez-vous pour vendre', pendingSell));
+  render(<AuthBottomSheet/>); enterValid();
+  fireEvent.press(screen.getByRole('button', {name: 'Se connecter'}));
+  await waitFor(() => expect(pendingSell).toHaveBeenCalledTimes(1));
+  expect(dismiss).toHaveBeenCalled();
+  expect(useAuthSheetStore.getState().isVisible).toBe(false);
+  expect(dismiss.mock.invocationCallOrder[0]).toBeLessThan(pendingSell.mock.invocationCallOrder[0]);
+});
+
+it('dismisses the signup keyboard before consent navigation without running the pending action', async () => {
+  const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {});
+  const pendingSell = jest.fn();
+  jest.spyOn(AuthService, 'signUpWithEmail').mockResolvedValueOnce({
+    id: 'synthetic-new-owner', email: 'synthetic@example.test', displayName: 'Synthetic', createdAt: new Date(),
+  });
+  act(() => useAuthSheetStore.getState().show('Connectez-vous pour vendre', pendingSell));
+  render(<AuthBottomSheet/>);
+  fireEvent.press(screen.getByRole('tab', {name: "S'inscrire"}));
+  fireEvent.changeText(screen.getByLabelText("Nom d'affichage"), 'Synthetic');
+  fireEvent.changeText(screen.getByTestId('signup-email-input'), 'synthetic@example.test');
+  fireEvent.changeText(screen.getByTestId('signup-password-input'), 'synthetic-passphrase');
+  fireEvent.press(screen.getByRole('button', {name: "S'inscrire"}));
+  await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/complete-profile'));
+  expect(dismiss).toHaveBeenCalled();
+  expect(dismiss.mock.invocationCallOrder[0]).toBeLessThan(jest.mocked(router.replace).mock.invocationCallOrder[0]);
+  expect(pendingSell).not.toHaveBeenCalled();
+  expect(useAuthStore.getState().pendingConsentOnSuccess).toBe(pendingSell);
 });

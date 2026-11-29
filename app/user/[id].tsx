@@ -43,12 +43,9 @@ import { track } from '@/lib/analytics';
 import { queryKeys } from '@/lib/queryKeys';
 import { ChatService } from '@/services/chatService';
 import { ModerationService } from '@/services/moderationService';
-import {
-  getUserPublicProfile,
-  getUserReviews,
-  type UserPublicProfile,
-} from '@/features/reviews/services/reviewService';
+import {getUserReviews} from '@/features/reviews/services/reviewService';
 import { UserService } from '@/services/userService';
+import {publicUserProfileQueryOptions} from '@/services/publicUserProfileService';
 import { UserStatsService, type UserStats } from '@/features/profile/services/userStatsService';
 import { useAuthSheetStore } from '@/store/authSheetStore';
 import { Article, User } from '@/types';
@@ -95,11 +92,9 @@ export default function UserProfileScreen() {
     isLoading: publicProfileLoading,
     error: publicProfileError,
     refetch: refetchPublicProfile,
-  } = useQuery<UserPublicProfile | null>({
-    queryKey: ['users', 'publicProfile', id] as const,
-    queryFn: () => getUserPublicProfile(id!),
+  } = useQuery({
+    ...publicUserProfileQueryOptions(id ?? ''),
     enabled: !!id && !isOwnProfile,
-    staleTime: 10 * 60 * 1000,
   });
 
   // Own profile: fetch user data directly

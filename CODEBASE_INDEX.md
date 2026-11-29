@@ -440,6 +440,7 @@ Couche data Firestore + API. Fonctions pures, pas de hooks.
 | `accountAccessIntakeService` | `accountAccessIntakeService.ts` | Prise de contact publique journalée avant RPC, même capacité secrète pour reçu/reprise/neutralisation, contexte invité sans UID ; DTO dans `types/accountAccessIntake.ts`, stockage AsyncStorage sans chiffrement supplémentaire |
 | `authMergeService` | `authMergeService.ts` | Merge comptes (guest → auth) |
 | `userService` | `userService.ts` | CRUD profil utilisateur |
+| `publicUserProfileService` | `publicUserProfileService.ts` | DTO public et query commune messages/profil, cache propriétaire séparé, invalidation photo/visibilité ; API avis compatible via réexport |
 | `userAuthData` | `userAuthData.ts` | Lectures profil/préférences et retrait tokens au logout, module feuille sans dépendance au store auth |
 | `nativeStorageUpload` | `nativeStorageUpload.ts` | Envoi JPEG natif resumable avec métadonnées privées dès création, chemins UUID et gardes SDK/génération/contexte ; profil public explicitement borné au contrat existant, annonces et brouillons sans URL bearer |
 | `userStatsService` | `userStatsService.ts` | Stats utilisateur |
@@ -618,8 +619,9 @@ Le parcours photo postal `app/swap/[id].tsx` sépare sélection native locale et
 
 | Fichier | Rôle |
 |---------|------|
-| `firebaseConfig.ts` | SDK Firebase : tuple canonique et transport contrôlés avant I/O, session Auth dev séparée, refus des bascules Fast Refresh |
+| `firebaseConfig.ts` | SDK Firebase : identité native, tuple canonique et transport contrôlés avant I/O, session Auth dev séparée, refus des bascules Fast Refresh |
 | `firebaseEnvironment.ts` | Local/dev/preview sur Seconde Dev ; production explicite ; tests et émulateurs demo-second ; namespace de stockage partagé sans SDK |
+| `firebaseNativeIdentity.ts` | Garde pur avant initialisation : bundle natif Dev/Prod cohérent avec la cible Firebase ; extras complémentaires, web et demo explicites |
 | `firebaseProjects.json` | Configurations publiques complètes des projets seconde-dev et seconde-b47a6, sans mélange de champs ni override partiel |
 | `aiConfig.ts` | Config IA (prompts, modèles) |
 | `i18n.ts` | i18n config (mono-FR) |

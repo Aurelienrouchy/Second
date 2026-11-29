@@ -1,4 +1,6 @@
-import { act, renderHook } from '@testing-library/react-native';
+import React, { useLayoutEffect } from 'react';
+import { View } from 'react-native';
+import { act, render, renderHook } from '@testing-library/react-native';
 import { useSellCamera } from './useSellCamera';
 
 describe('sell camera sessions', () => {
@@ -149,5 +151,35 @@ describe('sell camera sessions', () => {
     act(() => result.current.onReady());
     expect(result.current.ready).toBe(true);
     expect(result.current.error).toBe(false);
+  });
+
+  it('accepts a ready event during the native child commit without an intermediate permission mount', () => {
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    let camera!: ReturnType<typeof useSellCamera>;
+    const mounted: string[] = [];
+    function NativePreview({ mountKey, onReady }: { mountKey: string; onReady: () => boolean }) {
+      useLayoutEffect(() => { mounted.push(mountKey); onReady(); }, []);
+      return <View />;
+    }
+    function Harness({ enabled }: { enabled: boolean }) {
+      camera = useSellCamera(enabled);
+      return enabled ? <NativePreview key={camera.mountKey} mountKey={camera.mountKey} onReady={camera.onReady} /> : null;
+    }
+    const screen = render(<Harness enabled={false} />);
+    screen.rerender(<Harness enabled />);
+    expect(camera.ready).toBe(true);
+    expect(mounted).toHaveLength(1);
+    act(() => { jest.advanceTimersByTime(8000); });
+    expect(camera.error).toBe(false);
+
+    const previousReady = camera.onReady;
+    act(() => camera.flip());
+    expect(camera.facing).toBe('front');
+    expect(mounted).toHaveLength(2);
+    expect(camera.ready).toBe(true);
+    act(() => { expect(previousReady()).toBe(false); });
+    expect(camera.ready).toBe(true);
+    expect(errors).not.toHaveBeenCalled();
+    expect(console.warn).not.toHaveBeenCalled();
   });
 });

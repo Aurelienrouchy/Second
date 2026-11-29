@@ -12,7 +12,7 @@
  */
 
 import React, { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import { AppState, View, Text, StyleSheet, Alert, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, AppState, Keyboard, View, Text, StyleSheet, Alert, type LayoutChangeEvent } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, interpolate, Easing } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -97,6 +97,18 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
     captureMounted.current = true;
     return () => { captureMounted.current = false; departureRevision.current += 1; };
   }, []);
+  useEffect(() => {
+    if (!visible || !active) return;
+    let current = true;
+    const canDismiss = () => current && captureMounted.current && navigation.isFocused() &&
+      AppState.currentState === 'active' && !!photoOwnerUid && auth.currentUser?.uid === photoOwnerUid;
+    if (!canDismiss()) return;
+    Keyboard.dismiss();
+    // Scope the permission-return frame to this visible camera. Its cleanup
+    // prevents a late dismissal from affecting the next screen's text fields.
+    const frame = requestAnimationFrame(() => { if (canDismiss()) Keyboard.dismiss(); });
+    return () => { current = false; cancelAnimationFrame(frame); };
+  }, [visible, active, navigation, photoOwnerUid]);
   useLayoutEffect(() => {
     if (presentation?.active === false) {
       draftInitActive.current = false;
@@ -412,7 +424,24 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
   // ── Permission loading ──
 
   if (!permission) {
-    return <View style={styles.container} />;
+    return (
+      <View style={styles.container}>
+        <View style={styles.permissionLoading}>
+          <ActivityIndicator color={colors.cream} />
+        </View>
+        <TopControls
+          topInset={insets.top}
+          photoCount={photos.length}
+          maxPhotos={MAX_PHOTOS}
+          torchActive={false}
+          torchAvailable={false}
+          flipAvailable={false}
+          onClose={handleClose}
+          onFlipCamera={toggleCameraFacing}
+          onToggleTorch={toggleTorch}
+        />
+      </View>
+    );
   }
 
   // ── Permission denied ──
@@ -548,6 +577,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.deep,
+  },
+  permissionLoading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   blurTop: {
     position: 'absolute',

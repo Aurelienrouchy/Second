@@ -323,6 +323,12 @@ jest.mock('firebase/storage', () => ({
   listAll: jest.fn(() => Promise.resolve({ items: [] })),
 }));
 
+// Expo 57 installs fetch lazily. Jest resets its module registry before
+// enumerating globals during teardown; resolving that getter then would import
+// Expo native modules after the test console has closed. Resolve the real
+// preset-provided function now, without calling or replacing its transport.
+void globalThis.fetch;
+
 // Silence l'avertissement act(...) sur les transitions hors test.
 jest.spyOn(console, 'error').mockImplementation((...args) => {
   const msg = typeof args[0] === 'string' ? args[0] : '';

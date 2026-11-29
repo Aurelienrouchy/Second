@@ -25,7 +25,7 @@ import BottomSheet, {
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AppState, BackHandler, Platform, Pressable, Text, View } from 'react-native';
+import { Alert, AppState, BackHandler, Keyboard, Platform, Pressable, Text, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
@@ -199,6 +199,7 @@ const AuthBottomSheet: React.FC = () => {
 
   // Sign-in of an ALREADY-consented user: fire onSuccess immediately and close.
   const handleSuccess = useCallback(() => {
+    Keyboard.dismiss();
     didAuthRef.current = true;
     handleClose();
     onSuccessCallback?.();
@@ -211,6 +212,7 @@ const AuthBottomSheet: React.FC = () => {
   // but navigating here makes the transition immediate.
   const routeToConsent = useCallback(
     (user: Parameters<typeof beginPendingConsent>[0]) => {
+      Keyboard.dismiss();
       const onSuccess = onSuccessCallback ?? null;
       beginPendingConsent(user, onSuccess);
       // The upcoming programmatic close is a successful hand-off, not a dismiss.

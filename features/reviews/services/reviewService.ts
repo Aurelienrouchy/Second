@@ -15,17 +15,9 @@ import {isPublicReviewVisible} from '@/utils/reviewVisibility';
 // TYPES
 // =============================================================================
 
-export interface Review {
-  id: string;
-  reviewerId: string;
-  reviewerName: string;
-  reviewerImage?: string;
-  note: number;
-  text: string;
-  transactionType: 'achat' | 'vente' | 'swap';
-  articleTitle?: string;
-  createdAt: string;
-}
+import type {Review} from '@/services/publicUserProfileService';
+export {getUserPublicProfile} from '@/services/publicUserProfileService';
+export type {Review, UserPublicProfile} from '@/services/publicUserProfileService';
 
 export interface ReviewsResponse {
   reviews: Review[];
@@ -36,46 +28,12 @@ export interface ReviewsResponse {
   lastDocId: string | null;
 }
 
-export interface UserPublicProfile {
-  profile: {
-    id: string;
-    displayName: string;
-    username: string | null;
-    profileImage: string | null;
-    bio: string | null;
-    createdAt: string;
-    rating: number | null;
-    accountType: 'user' | 'shop';
-    sellerLikesCount: number;
-  };
-  articles: Array<{
-    id: string;
-    title: string;
-    price: number;
-    images: Array<{ url: string; blurhash?: string }>;
-    isSold: boolean;
-    condition: string;
-    brand?: string;
-  }>;
-  stats: {
-    articlesEnVente: number;
-    articlesVendus: number;
-    totalReviews: number | null;
-    averageRating: number | null;
-    reviewStatsQualification?: 'native_visible_reviews' | 'unknown';
-    sellerLikesCount: number;
-  };
-  reviews: Review[];
-  isFollowing: boolean;
-}
-
 // =============================================================================
 // CALLABLE REFERENCES
 // =============================================================================
 
 const createReviewFn = httpsCallable(functions, 'createReview');
 const getUserReviewsFn = httpsCallable(functions, 'getUserReviews');
-const getUserPublicProfileFn = httpsCallable(functions, 'getUserPublicProfile');
 
 // =============================================================================
 // SERVICE FUNCTIONS
@@ -135,23 +93,6 @@ export async function getUserReviews(params: {
     return {...response,reviews:response.reviews.filter(isPublicReviewVisible)};
   } catch (error) {
     if (__DEV__) console.error('Error fetching reviews:', error);
-    throw error;
-  }
-}
-
-/**
- * Fetch a user's complete public profile (user + stats + articles + reviews)
- * Single call to avoid multiple round trips
- */
-export async function getUserPublicProfile(
-  userId: string,
-): Promise<UserPublicProfile> {
-  try {
-    const result = await getUserPublicProfileFn({ userId });
-    const response = result.data as UserPublicProfile;
-    return {...response,reviews:response.reviews.filter(isPublicReviewVisible)};
-  } catch (error) {
-    if (__DEV__) console.error('Error fetching user public profile:', error);
     throw error;
   }
 }

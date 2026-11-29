@@ -2,9 +2,7 @@ import React, { useEffect } from 'react';
 import { Text } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { ImmersiveOverlay } from '@/components/ui/ImmersiveOverlay';
-import { animations } from '@/constants/theme';
-import { Easing, type SharedValue } from 'react-native-reanimated';
-import { Button } from '@/components/ui/Button';
+import type { SharedValue } from 'react-native-reanimated';
 import { useImmersiveOverlayStore, type ImmersiveOpening, type ImmersivePresentation } from '@/store/immersiveOverlayStore';
 import { useAuthStore } from '@/store/authStore';
 import { CONTENT_REVEAL_TIME, ENTERING_TIME, EXITING_TIME } from '@/components/ui/ImmersiveOverlay/constants';
@@ -91,13 +89,6 @@ function layOutScene(screen: ReturnType<typeof render>) {
   fireEvent(screen.getByTestId('skia-scene'), 'sceneReady');
 }
 
-function sampleEntrance(screen: ReturnType<typeof render>, elapsed: number) {
-  const progress = screen.UNSAFE_root.find(node => node.props.contentReveal !== undefined).props.progress as SharedValue<number>;
-  act(() => {
-    progress.set(Easing.bezier(0.65, 0, 0.35, 1).factory()(Math.min(elapsed / ENTERING_TIME, 1)));
-    mockReactions.forEach(run => run());
-  });
-}
 const preparedOpacity = (screen: ReturnType<typeof render>) =>
   (screen.UNSAFE_root.find(node => node.props.contentReveal !== undefined).props.contentReveal as SharedValue<number>).get();
 
@@ -124,7 +115,7 @@ describe('ImmersiveOverlay opening lifecycle', () => {
     expect(mounted).not.toHaveBeenCalled();
     expect(mockTimings).toHaveLength(0);
     fireEvent(screen.getByTestId('immersive-overlay-layer'), 'layout', layout);
-    expect(mockTimings).toHaveLength(0);
+    expect(timing(ENTERING_TIME, 1)).toBeDefined();
     fireEvent(screen.getByTestId('skia-scene'), 'sceneReady');
     const entrance = timing(ENTERING_TIME, 1);
     expect(mounted).not.toHaveBeenCalled();
@@ -276,7 +267,8 @@ describe('ImmersiveOverlay opening lifecycle', () => {
     const screen = render(<ImmersiveOverlay><Text>Tabs</Text></ImmersiveOverlay>);
     let first: ImmersiveOpening | null = null;
     act(() => { first = useImmersiveOverlayStore.getState().immerse?.({ onDismiss }) ?? null; });
-    const lateCancel = screen.UNSAFE_getByType(Button).props.onPress;
+    const firstLayer = screen.UNSAFE_root.find(node => node.props.onPendingCancel !== undefined).props;
+    const lateCancel = () => firstLayer.onPendingCancel(firstLayer.cycleId);
     fireEvent.press(screen.getByTestId('immersive-overlay-cancel'));
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(first!.isCurrent()).toBe(false);
@@ -294,7 +286,7 @@ describe('ImmersiveOverlay opening lifecycle', () => {
     expect(screen.getByText('Current camera')).toBeOnTheScreen();
   });
 
-  it.each([200, 600])('fades ready content during the remaining entrance window (ready at %ims) and completes at 750ms', readyAt => {
+  it.each([false, true])('shows prepared controls after the transition independently of native readiness (%s)', cameraReady => {
     const mounted = jest.fn();
     let presentation: ImmersivePresentation | null = null;
     function PreparedCamera({ state }: { state: ImmersivePresentation }) {
@@ -303,65 +295,43 @@ describe('ImmersiveOverlay opening lifecycle', () => {
       return <Text>{state.visible ? 'Visible camera' : 'Preparing camera'}</Text>;
     }
     const screen = render(<ImmersiveOverlay><Text>Tabs</Text></ImmersiveOverlay>);
-    let opening: ImmersiveOpening | null = null;
-    act(() => { opening = useImmersiveOverlayStore.getState().immerse?.() ?? null; });
-    act(() => { opening!.prepareContent(state => <PreparedCamera state={state} />); });
-    expect(mounted).not.toHaveBeenCalled();
+    act(() => {
+      useImmersiveOverlayStore.getState().immerse?.()?.prepareContent(state => <PreparedCamera state={state} />);
+    });
     layOutScene(screen);
     expect(mounted).toHaveBeenCalledTimes(1);
-    expect(presentation!.entranceFinished).toBe(false);
+    act(() => presentation!.onReady(cameraReady));
     expect(presentation!.visible).toBe(false);
-    fireEvent(screen.getByTestId('immersive-overlay-content', { includeHiddenElements: true }), 'layout', layout);
-    expect(screen.getByTestId('immersive-overlay-cancel')).toBeTruthy();
-    sampleEntrance(screen, readyAt);
-    act(() => presentation!.onReady(true));
-    sampleEntrance(screen, Math.max(readyAt, ENTERING_TIME - animations.duration.normal));
-    expect(presentation!.visible).toBe(false);
-    expect(preparedOpacity(screen)).toBe(0);
-    sampleEntrance(screen, (Math.max(readyAt, ENTERING_TIME - animations.duration.normal) + ENTERING_TIME) / 2);
-    expect(preparedOpacity(screen)).toBeGreaterThan(0);
-    expect(preparedOpacity(screen)).toBeLessThan(1);
-    expect(presentation!.visible).toBe(false);
-    expect(screen.getByTestId('immersive-overlay-cancel')).toBeTruthy();
-    sampleEntrance(screen, ENTERING_TIME);
+    // Deliberately omit content layout and a second reveal completion: neither
+    // is an admission to use the controls of an already qualified camera.
     act(() => timing(ENTERING_TIME, 1).complete?.(true));
     expect(preparedOpacity(screen)).toBe(1);
     expect(presentation!.visible).toBe(true);
     expect(screen.getByText('Visible camera')).toBeOnTheScreen();
-    expect(mockTimings.some(item => item.duration === CONTENT_REVEAL_TIME)).toBe(false);
-    expect(mounted).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('immersive-overlay-cancel')).toBeNull();
     const timingCount = mockTimings.length;
     act(() => { presentation!.onReady(false); presentation!.onReady(true); });
-    sampleEntrance(screen, ENTERING_TIME);
     expect(mockTimings).toHaveLength(timingCount);
+    expect(presentation!.visible).toBe(true);
+    expect(mounted).toHaveBeenCalledTimes(1);
   });
 
-  it('starts a single normal fade immediately when native readiness arrives after the entrance', () => {
+  it('shows content admitted after the transition immediately, without waiting for camera readiness', () => {
     let presentation: ImmersivePresentation | null = null;
+    let opening: ImmersiveOpening | null = null;
     const screen = render(<ImmersiveOverlay><Text>Tabs</Text></ImmersiveOverlay>);
-    act(() => {
-      const opening = useImmersiveOverlayStore.getState().immerse?.();
-      opening?.prepareContent(state => { presentation = state; return <Text>Late camera</Text>; });
-    });
+    act(() => { opening = useImmersiveOverlayStore.getState().immerse?.() ?? null; });
     layOutScene(screen);
-    fireEvent(screen.getByTestId('immersive-overlay-content', { includeHiddenElements: true }), 'layout', layout);
-    sampleEntrance(screen, ENTERING_TIME);
     act(() => timing(ENTERING_TIME, 1).complete?.(true));
-    expect(presentation!.visible).toBe(false);
-    expect(preparedOpacity(screen)).toBe(0);
-    act(() => presentation!.onReady(true));
-    sampleEntrance(screen, ENTERING_TIME);
-    const fade = timing(animations.duration.normal, 1);
-    expect(presentation!.visible).toBe(false);
-    act(() => presentation!.onReady(true));
-    sampleEntrance(screen, ENTERING_TIME);
-    expect(mockTimings.filter(item => item.duration === animations.duration.normal && item.value === 1)).toHaveLength(1);
-    act(() => fade.complete?.(true));
+    act(() => {
+      opening!.prepareContent(state => { presentation = state; return <Text>Late camera</Text>; });
+    });
     expect(presentation!.visible).toBe(true);
-    expect(mockTimings.some(item => item.duration === CONTENT_REVEAL_TIME)).toBe(false);
-    act(() => useImmersiveOverlayStore.getState().immerse?.());
-    act(() => fade.complete?.(true));
-    expect(screen.queryByText('Late camera')).toBeNull();
+    expect(preparedOpacity(screen)).toBe(1);
+    expect(screen.getByText('Late camera')).toBeOnTheScreen();
+    // A later same-owner admission refresh does not destroy the mounted screen.
+    act(() => { mockGeneration++; useAuthStore.setState({ authenticatedUid: 'owner' }); });
+    expect(screen.getByText('Late camera')).toBeOnTheScreen();
     expect(useImmersiveOverlayStore.getState().isActive).toBe(true);
   });
 

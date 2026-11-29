@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   profileHeaderZone: {
     backgroundColor: colors.cream,
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
+    paddingBottom: spacing.md,
   },
   avatarSection: {
     flexDirection: 'row',
