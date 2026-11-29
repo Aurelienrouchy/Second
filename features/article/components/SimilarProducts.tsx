@@ -9,7 +9,7 @@ import {
     View,
 } from 'react-native';
 
-import { colors, fonts, spacing, typography } from '@/constants/theme';
+import { colors, spacing, typography } from '@/constants/theme';
 import { ArticlesService } from '@/services/articlesService';
 import { RecommendationService, SimilarProduct } from '@/services/recommendationService';
 import { Article } from '@/types';
@@ -197,15 +197,13 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   sectionTitle: {
-    fontFamily: fonts.displayBold,
-    fontSize: 18,
+    ...typography.h2,
     color: colors.foreground,
   },
   sectionSubtitle: {
-    fontFamily: typography.bodySmall.fontFamily,
-    fontSize: 13,
-    color: colors.muted,
-    marginTop: 2,
+    ...typography.bodySmall,
+    color: colors.foregroundSecondary,
+    marginTop: spacing.xs,
   },
   loadingContainer: {
     height: CARD_WIDTH * (5 / 4) + 100,

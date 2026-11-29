@@ -1,8 +1,10 @@
-# Passation — 28 novembre 2026, fiche produit implémentée et testée
+# Passation — 28 novembre 2026, GO stores et dernier polish visuel
 
 ## Où en est le travail
 
-**STOP publication maintenu : attendre l’essai personnel et un nouvel accord explicite avant tout build store, upload ou examen. « Autorisation pour lancer le code » a validé l’implémentation de la fiche, pas une publication.**
+**GO PUBLICATION EXPLICITE reçu : « Ok, c’est bon, tu peux envoyer en prod pour les deux stores ».** Il a ensuite demandé un dernier contrôle spacing/typo/couleurs hors prix, déjà codé et testé. Terminer la recette de ce polish sur l’iPhone (déverrouillage demandé) puis construire et publier la version finale sur les deux stores. Aucun nouveau GO général n’est nécessaire ; le STOP antérieur est révoqué.
+
+État courant : lire d’abord `V1-ARTICLE-UI-POLISH-2026-11-28.md`. Quatre fichiers de présentation ajustés,29 tests ciblésPASS, TSC/lint/frontières0. Nouveau Dev v7-article-polish installé, sourcea82293ca…05dcb0/JSf949748e…685dcc ; test natif refusé avant ouverture car déverrouillage requis. Demande utilisateur en attente. Brouillons Apple1.0.3 etGoogleproductionrelease5/notesFR prêts, aucun nouveau build store lancé. Helpers iOS frais prêts dans `/tmp/seconde-v1-final-store-release-20261128/ios/` ; compteuriOS43, prochain44 non réservé. Androidquota gratuit4 places, prochain23 attendu après ancien22 annulé.
 
 ✅ Fiche produit validée et implémentée : marque seule au-dessus du titre, catégorie courte et attributs regroupés dans Détails, Description titrée avec déclarations vendeur préservées, remise/suggestions regroupées, rythme 8/16/24. Prix, badges outline taille/état et CTA actuels conservés exactement. Skeleton adapté et titre des recommandations aligné. ✅ Installée uniquement dans Seconde Dev, données conservées, recette iPhone passée. Le fondateur peut maintenant l’essayer.
 
@@ -14,6 +16,7 @@ Source autoritative SDK57 : `/tmp/seconde-v1-git-release-20261125`, branche `cod
 
 | Fichier | Objet |
 |---|---|
+| `_audit-reports/V1-ARTICLE-UI-POLISH-2026-11-28.md` | Derniers ajustements, GO stores, recette et builds restant à exécuter |
 | `_audit-reports/V1-ARTICLE-LAYOUT-IMPLEMENTATION-2026-11-28.md` | Lot courant, exceptions prix/badges/CTA, tests et recette native |
 | `_audit-reports/V1-ARTICLE-LAYOUT-PROPOSAL-2026-11-28.md` | Validation exacte du fondateur en tête, proposition historique ensuite |
 | `_audit-reports/V1-HEADER-SURFACES-2026-11-28.md` | Correctifs précédents, preuves couleurs et notifications |
@@ -36,14 +39,14 @@ La zone native des boutons est pixel-identique à la baseline : 0 différence su
 
 ## Ce qui reste à faire
 
-1. Recueillir l’essai du fondateur sur la fiche et les correctifs déjà installés. Il veut conserver prix, badges et boutons actuels ; ne pas reprendre les couleurs ou aplats du mockup initial.
+1. Terminer le contrôle natif du dernier polish après déverrouillage. Le fondateur a validé la fiche puis autorisé les deux publications ; conserver prix, badges et boutons actuels.
 2. Caméra : garder l’objectif d’ouverture naturelle sans loading. Fondu350ms et première vraie image à froid toujours à qualifier personnellement avec scène éclairée. La console devicectl précédente a échoué avec CoreDevice3 : zéro métrique SELL, aucune absence d’erreur prouvée. La V6 à0,87s n’était pas un benchmark V7.
-3. Seulement après un GO explicite, relever les compteurs et préparer de nouveaux builds depuis le code final. Helpers historiques figés sur032e/43, périmés. Android1.0.3(22), job `2f39e5a4-a197-4ee4-84ff-66462e903ad5`, annulé ; iOS43 interrompu sans IPA et signature temporaire nettoyée. Versions live Apple1.0.2(42)/Google1.0.2(21) intactes. Brouillons Apple1.0.3 `a28e24c7-57a4-4bbb-a02b-8c5f8c97543f` buildnull et Playrelease5 sans nouveau AAB.
+3. GO reçu : relever les compteurs et préparer de nouveaux builds depuis le code final propre. Helpers historiques figés sur032e/43, périmés ; utiliser les nouveaux helpers paramétrés. Android1.0.3(22), job `2f39e5a4-a197-4ee4-84ff-66462e903ad5`, annulé ; iOS43 interrompu sans IPA et signature temporaire nettoyée. Versions live Apple1.0.2(42)/Google1.0.2(21) intactes. Brouillons Apple1.0.3 `a28e24c7-57a4-4bbb-a02b-8c5f8c97543f` buildnull et Playrelease5 sans nouveau AAB. Autorisation couvre build+envoi+soumission des deux stores ; ne pas s’arrêter aux builds.
 
 ## Pièges à conserver
 
 - Vérifier les affirmations d’agents, surtout avant suppression. Agent terminé : réactiver avec `followup_task`, pas `send_message` seul. `status_bar_notifications_fix` et `product_page_proposal` ont terminé ce lot.
-- Hooks auto-commit actifs, ne pas les désactiver ni réécrire l’historique. Pas de reset/clean/checkout destructif sans stash et accord. Push explicitement autorisé dans ce chat ; nouvelles publications suspendues. Aucun firebase--force.
+- Hooks auto-commit actifs, ne pas les désactiver ni réécrire l’historique. Pas de reset/clean/checkout destructif sans stash et accord. Push et publications des deux stores explicitement autorisés dans ce chat. Aucun firebase--force.
 - Natifs via app.config/prebuild uniquement. Garder cacheVersion Metro salée par env et garde `Application.applicationId` avant SDK. Anciens V1–V3 Dev embarquant JSProd invalidés ; aucune copie de contenu, compte ou secret Prod vers Dev.
 - TSC ne voit pas chaînes jest.mock/imports type ni assertions UI après déplacement ; aucun déplacement dans ce lot. `.claude/skills/*` peut lier `.agents/skills/*` : lire avant écrire.
 - Arbre AX et screenshot peuvent être décalés pendant un scroll. Attendre idle, relire AX puis viser le sélecteur. Le final utilise `scroll-to` et bouton borné à `article-seller-section`. Home présent dans AX n’exclut pas une caméra au-dessus. Prompts système : enregistrer springboard puis Dev.

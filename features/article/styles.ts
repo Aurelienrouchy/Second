@@ -77,15 +77,12 @@ export const articleStyles = StyleSheet.create({
     fontFamily: fonts.sansMedium,
     fontSize: typography.bodySmall.fontSize,
     lineHeight: typography.bodySmall.lineHeight,
-    color: colors.muted,
+    color: colors.foregroundSecondary,
   },
 
   // Title
   title: {
-    fontFamily: fonts.displaySemiBold,
-    fontSize: 28,
-    lineHeight: 32,
-    letterSpacing: -0.5,
+    ...typography.h1,
     color: colors.charcoal,
   },
 
@@ -123,14 +120,12 @@ export const articleStyles = StyleSheet.create({
     gap: spacing.xs,
   },
   engagementText: {
-    fontFamily: fonts.sans,
-    fontSize: 12,
-    color: colors.muted,
+    ...typography.caption,
+    color: colors.foregroundSecondary,
   },
   engagementDate: {
-    fontFamily: fonts.sans,
-    fontSize: 12,
-    color: colors.muted,
+    ...typography.caption,
+    color: colors.foregroundSecondary,
   },
 
   // Tags
@@ -194,7 +189,7 @@ export const articleStyles = StyleSheet.create({
   },
   detailLabel: {
     ...typography.bodySmall,
-    color: colors.muted,
+    color: colors.foregroundSecondary,
     flexBasis: '30%',
     flexGrow: 1,
     flexShrink: 1,
@@ -268,17 +263,15 @@ export const articleStyles = StyleSheet.create({
   },
   sellerInfo: {
     flex: 1,
+    gap: spacing.xs,
   },
   sellerName: {
-    fontFamily: fonts.sansMedium,
-    fontSize: 14,
+    ...typography.label,
     color: colors.charcoal,
-    marginBottom: 2,
   },
   sellerMeta: {
-    fontFamily: fonts.sans,
-    fontSize: 13,
-    color: colors.muted,
+    ...typography.bodySmall,
+    color: colors.foregroundSecondary,
   },
   sellerRatingContainer: {
     flexDirection: 'row',
@@ -286,8 +279,8 @@ export const articleStyles = StyleSheet.create({
     gap: 3,
   },
   sellerRatingText: {
+    ...typography.bodySmall,
     fontFamily: fonts.sansMedium,
-    fontSize: 13,
     color: colors.charcoal,
   },
 

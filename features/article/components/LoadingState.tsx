@@ -9,7 +9,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Skeleton } from '@/components/ui/Skeleton';
-import { colors, fonts, radius, spacing } from '@/constants/theme';
+import { colors, fonts, radius, spacing, typography } from '@/constants/theme';
 
 import { articleStyles as styles } from '../styles';
 
@@ -54,12 +54,15 @@ function LoadingStateComponent() {
           <Skeleton width="100%" height={14} style={skeletonStyles.gap8} />
           <Skeleton width="60%" height={14} />
         </View>
-        {/* Seller card */}
-        <View style={skeletonStyles.sellerRow}>
-          <Skeleton width={40} height={40} borderRadius={radius.full} />
-          <View style={skeletonStyles.sellerInfo}>
-            <Skeleton width="60%" height={14} style={skeletonStyles.gap4} />
-            <Skeleton width="40%" height={12} />
+        {/* Seller section, with the same unboxed row as the loaded content. */}
+        <View style={skeletonStyles.section}>
+          <View style={skeletonStyles.sellerRow}>
+            <Skeleton width={40} height={40} borderRadius={radius.full} />
+            <View style={skeletonStyles.sellerInfo}>
+              <Skeleton width="60%" height={typography.label.lineHeight} style={skeletonStyles.gap4} />
+              <Skeleton width="40%" height={typography.bodySmall.lineHeight} />
+            </View>
+            <Skeleton width={spacing.md} height={spacing.md} borderRadius={radius.none} />
           </View>
         </View>
       </View>
@@ -92,11 +95,7 @@ const skeletonStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.sm,
-    marginTop: spacing.lg,
+    paddingVertical: spacing.sm,
   },
   sellerInfo: {
     flex: 1,

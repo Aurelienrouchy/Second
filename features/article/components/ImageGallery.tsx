@@ -6,7 +6,7 @@ import { Modal, type NativeScrollEvent, type NativeSyntheticEvent, ScrollView as
 import { GestureHandlerRootView, Pressable, ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors } from '@/constants/theme';
+import { colors, spacing, typography } from '@/constants/theme';
 import { track } from '@/lib/analytics';
 import type { ArticleImage } from '@/types';
 import { normalizeArticleImages } from '@/utils/articleImages';
@@ -140,19 +140,19 @@ const styles = StyleSheet.create({
   container: { position: 'relative', backgroundColor: colors.surfaceWarm },
   image: { backgroundColor: colors.surfaceWarm },
   empty: { alignItems: 'center', justifyContent: 'center', gap: 12 },
-  emptyText: { color: colors.muted },
+  emptyText: { ...typography.bodySmall, color: colors.foregroundSecondary },
   dots: { position: 'absolute', bottom: 12, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center' },
   dotButton: { minWidth: 28, minHeight: 28, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.5)' },
   activeDot: { width: 20, backgroundColor: colors.white },
-  modal: { flex: 1, backgroundColor: '#000000' },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16 },
-  counter: { color: colors.white, fontSize: 16, fontWeight: '600' },
+  modal: { flex: 1, backgroundColor: colors.black },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.md },
+  counter: { ...typography.label, color: colors.white },
   control: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  footer: { flex: 1, justifyContent: 'center', paddingHorizontal: 8 },
+  footer: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.sm },
   navigation: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   reset: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
-  hint: { color: colors.white, fontSize: 12, textAlign: 'center' },
+  hint: { ...typography.caption, color: colors.white, textAlign: 'center' },
   disabled: { opacity: 0.3 },
 });
 
