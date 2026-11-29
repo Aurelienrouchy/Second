@@ -13,6 +13,9 @@ export const searchStyles = StyleSheet.create({
   },
 
   // ── Header ──
+  headerSafeArea: {
+    backgroundColor: colors.surface,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

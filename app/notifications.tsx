@@ -632,7 +632,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   listContent: {
-    paddingVertical: spacing.sm,
+    paddingBottom: spacing.sm,
   },
   notificationItem: {
     flexDirection: 'row',

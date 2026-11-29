@@ -657,28 +657,30 @@ export default function AdminDisputesScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['left', 'right']}>
       {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerContent}>
+      <SafeAreaView style={styles.headerSafeArea} edges={['top']}>
+        <View style={styles.header}>
+          <View style={styles.headerContent}>
+            <Pressable
+              onPress={() => router.back()}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Ionicons name="chevron-back" size={24} color={colors.foreground} />
+            </Pressable>
+            <View style={styles.headerTextContainer}>
+              <Text style={styles.headerTitle}>Panel Admin</Text>
+              <Text style={styles.headerSubtitle}>Litiges et remboursements</Text>
+            </View>
+          </View>
           <Pressable
-            onPress={() => router.back()}
+            onPress={() => loadDisputes(selectedTab)}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <Ionicons name="chevron-back" size={24} color={colors.foreground} />
+            <Ionicons name="refresh" size={24} color={colors.primary} />
           </Pressable>
-          <View style={styles.headerTextContainer}>
-            <Text style={styles.headerTitle}>Panel Admin</Text>
-            <Text style={styles.headerSubtitle}>Litiges et remboursements</Text>
-          </View>
         </View>
-        <Pressable
-          onPress={() => loadDisputes(selectedTab)}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Ionicons name="refresh" size={24} color={colors.primary} />
-        </Pressable>
-      </View>
+      </SafeAreaView>
 
       <AdminSectionNav />
 
@@ -1179,6 +1181,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  headerSafeArea: {
+    backgroundColor: colors.surface,
   },
   header: {
     flexDirection: 'row',

@@ -311,15 +311,15 @@ export default function VisualSearchResultsScreen() {
 
   // ─── Main Render ────────────────────────────────────────────
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['left', 'right']}>
       {/* Header */}
-      <View style={styles.header}>
+      <SafeAreaView style={styles.header} edges={['top']}>
         <Pressable onPress={() => router.back()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={22} color={colors.foreground} />
         </Pressable>
         <Text style={styles.headerTitle}>Résultats visuels</Text>
         <View style={styles.headerSpacer} />
-      </View>
+      </SafeAreaView>
 
       {/* Content */}
       {isLoading ? (

@@ -219,8 +219,9 @@ function VisualSearchCameraComponent({
   // ─── Preview + Confirm ──────────────────────────────────────
   if (capturedUri) {
     return (
-      <View style={styles.container}>
-        <View style={[styles.previewHeader, { paddingTop: insets.top + 8 }]}>
+      <View style={[styles.container, styles.previewContainer]}>
+        <StatusBar style="dark" />
+        <View style={[styles.previewHeader, { paddingTop: insets.top + spacing.sm }]}>
           <TouchableOpacity onPress={handleRetake} style={styles.headerButton} disabled={isConfirming}>
             <Ionicons name="arrow-back" size={24} color={colors.foreground} />
           </TouchableOpacity>
@@ -546,6 +547,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.sm,
+    backgroundColor: colors.surface,
+  },
+  previewContainer: {
     backgroundColor: colors.surface,
   },
   headerButton: {

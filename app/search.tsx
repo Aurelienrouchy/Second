@@ -77,7 +77,7 @@ export default function SearchScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['bottom', 'left', 'right']}>
       <SearchHeader
         inputRef={screen.inputRef}
         searchQuery={screen.searchQuery}
