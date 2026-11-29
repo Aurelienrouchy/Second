@@ -1,5 +1,13 @@
 # Passation — 28 novembre 2026, mise à jour V1 des stores
 
+## Suivi actif demandé après les soumissions
+
+Le fondateur demande maintenant de surveiller la validation et de le prévenir quand1.0.3 est publique sur **les deux** stores. **Google1.0.3 est publique au Canada**, confirmé28novembreà23h42Toronto ; Apple reste1.0.2 dans la lecture fraîche de23h52, attente de sa mise en ligne. Le reste du document décrit les soumissions initiales ; ne pas relancer les builds.
+
+Surveillance en cours dans cette tâche, lectures publiques toutes les5minutes, **aucun cron/heartbeat/automation planifiée**. Processus propre au suivi : PID4209, sessionexec65732, script `/tmp/seconde-v1-public-store-watch-20261128/watch_public_stores_v2.py` ; reçu actif `latest-state-v2.json`, coordonnées complètes `ROOT_MONITOR_SESSION.json` dans ce même dossier. Revalider le chemin exact avant tout signal au PID. V1/session91699 arrêtée et confirmée sortie130 ; ne pas la relancer ni créer un second watcher. Le compteur de succès exige1.0.3 sur les2stores dans la même passe. Une lecture Apple avec nonce évite un cache CDN24h constaté ; contrôles d’identité inchangés. Les deux consoles privées sont relues environ toutes les heures et les notifications officielles du compte Gmail connecté environ toutes les15minutes. Ne prévenir qu’en cas de changement significatif, refus ou disponibilité des deux stores.
+
+Le watcher reste un processus de la tâche active, sans garantie de réveil d’un chat arrêté. Continuer son suivi avec write_stdin sur la session tant qu’il tourne ; sortie0 +BOTH_PUBLIC_1_0_3 → relire le reçu, confirmer les versions et notifier le fondateur. Aucun objectif de surveillance terminé tant qu’Apple n’est pas confirmée publique.
+
 ## Où en est le travail
 
 ✅ Correctifs Home, recherche photo, ouverture caméra Vendre, avatar/profil, status bars, notifications et fiche produit codés. Dernier polish spacing/typo/couleurs inclus ; prix, ancien prix, badges outline taille/état et CTA conservés exactement. ✅ Dernier client installé sur l’iPhone et recette finale20/20PASS. ✅ Code commité/poussé avant les builds. ✅ iOS1.0.3(44) envoyé en examen, statut Waiting for Review. ✅ Android1.0.3(23) qualifié8/8, importé, envoi confirmé : Modifications en cours d’examen. Vérifications rapides automatiques Google encore en cours au dernier constat. **Mise en ligne automatique après approbation des stores ; ne pas annoncer une disponibilité publique déjà acquise.**

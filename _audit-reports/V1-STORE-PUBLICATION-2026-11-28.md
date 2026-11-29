@@ -1,5 +1,11 @@
 # Mise à jour V1 — suivi des deux stores
 
+## Disponibilité publique — suivi après soumission
+
+Demandé par le fondateur après l’envoi : surveiller jusqu’à disponibilité1.0.3 sur les deux stores. **GooglePlayCanada confirme1.0.3 le28novembre2026à23h42Toronto**. Identité exactecom.seconde.app/Seconde et version des métadonnées publiques liées à cette application ; pas une chaîne issue des recommandations. Reçu figé `/tmp/seconde-v1-public-store-watch-20261128/google-public-20261129T044224Z.json`.
+
+**AppleCanada reste1.0.2 à23h52Toronto** sur une réponse Lookup officielle fraîche, identité exacte6757828492/com.seconde.app/Seconde. Le contrôle canonique avait un cache CDN avecmax-age24h malgré no-cache ; un nonce par passe obtientTCP_MISS local+distant observés et conserve les mêmes contrôles stricts. Script privév2 SHA7fcc86a39937b99b6bb739af9ed80c9a20b0c79f58da09e39904f8701dd0e229,17/17testsPASS et contre-revue, aucun code app changé. Surveillance active toutes les5minutes ; voir les coordonnées dans HANDOFF.md. Pas encore de confirmation de disponibilité **des deux** stores. Les sections suivantes conservent les preuves des soumissions initiales.
+
 ## Source et recette
 
 GO explicite du fondateur pour les deux stores. Derniers ajustements demandés inclus. Source SDK57 figée et poussée : `d2264ffcfa9606e6e3455928d59a8637a3abb6e8`, branche `codex/v1-camera-profile-hotfix-20261128`, arbre propre. Runtime : 1108 fichiers, SHA256 `a82293ca3e3b8e2eeacb77a4fba7b3930822b80be26314a3222c35248205dcb0`.
