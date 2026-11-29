@@ -1,10 +1,17 @@
 # Mise à jour V1 — suivi des deux stores
 
-## Disponibilité publique — suivi après soumission
+## Disponibilité publique confirmée sur les deux stores
 
-Demandé par le fondateur après l’envoi : surveiller jusqu’à disponibilité1.0.3 sur les deux stores. **GooglePlayCanada confirme1.0.3 le28novembre2026à23h42Toronto**. Identité exactecom.seconde.app/Seconde et version des métadonnées publiques liées à cette application ; pas une chaîne issue des recommandations. Reçu figé `/tmp/seconde-v1-public-store-watch-20261128/google-public-20261129T044224Z.json`.
+**1.0.3 est publique au Canada sur les deux stores, vérification commune le29novembre2026à11h57min30sToronto (16:57:30UTC).** Le fondateur a été prévenu dans le chat ; le watcher a émis `BOTH_PUBLIC_1_0_3` puis s’est terminé normalement, sortie0. Aucun processus de suivi ni automation planifiée restant pour ce jalon.
 
-**AppleCanada reste1.0.2 à23h52Toronto** sur une réponse Lookup officielle fraîche, identité exacte6757828492/com.seconde.app/Seconde. Le contrôle canonique avait un cache CDN avecmax-age24h malgré no-cache ; un nonce par passe obtientTCP_MISS local+distant observés et conserve les mêmes contrôles stricts. Script privév2 SHA7fcc86a39937b99b6bb739af9ed80c9a20b0c79f58da09e39904f8701dd0e229,17/17testsPASS et contre-revue, aucun code app changé. Surveillance active toutes les5minutes ; voir les coordonnées dans HANDOFF.md. Pas encore de confirmation de disponibilité **des deux** stores. Les sections suivantes conservent les preuves des soumissions initiales.
+| Store | Preuve publique officielle |
+|---|---|
+| [App Store Canada](https://apps.apple.com/ca/app/seconde/id6757828492) | Apple Lookup : trackId6757828492, bundleIdcom.seconde.app, Seconde., version1.0.3 ; date de publication29novembreà11h50min52sToronto, antérieure au contrôle. |
+| [Google Play Canada](https://play.google.com/store/apps/details?id=com.seconde.app&hl=fr_CA&gl=CA) | Métadonnées publiques de l’application exactecom.seconde.app/Seconde : version1.0.3 ; première confirmation28novembreà23h42Toronto, reconfirmée dans la passe finale. |
+
+Reçu final figé : `/tmp/seconde-v1-public-store-watch-20261128/both-public-20261129T165730Z.json`, SHA256 `e565392198e77510c08063f6bc09d376e19cbb914e8ea7021f2fec53da0ef6f1`. Les deux identités sont validées et les deux versions exactes1.0.3 dans la même passe. Reçu Google initial : `/tmp/seconde-v1-public-store-watch-20261128/google-public-20261129T044224Z.json`.
+
+Lecture Apple avec nonce : `TCP_MISS` local+distant constatés, pour éviter un cache CDN24h observé sur la requête canonique malgré no-cache. Script privév2 SHA256 `7fcc86a39937b99b6bb739af9ed80c9a20b0c79f58da09e39904f8701dd0e229`,17/17testsPASS et contre-revue ; aucun code app modifié. La session privée Apple a expiré après la lecture Waiting for Review du29novembreà4h48Toronto ; le résultat final repose sur la disponibilité publique officielle. Les sections suivantes conservent l’historique des builds et soumissions.
 
 ## Source et recette
 
@@ -22,7 +29,7 @@ Nettoyage temporaire constaté par le reçu `SIGNING_CLEANUP_VERIFIED.json`, rel
 
 Root a d’abord constaté dans l’interface TestFlight de Seconde Prod **Version1.0.3, build44, Processing**, upload28novembre2026à21:51locale, puis **Build44 Ready to Submit**. Le traitement s’est terminé avant l’attachement et la soumission décrits ci-dessous.
 
-**Apple soumis en examen : 1.0.3 (44), Waiting for Review**, constaté par Root après dialogue «1 Item Submitted», puis page de détail de l’examen. SubmissionID `7ed5f4cc-fe92-4b63-b8d0-174dd1cfa7a6`, date interface28novembre2026à21:59locale. Reçu sans données privées : `APPLE_REVIEW_SUBMITTED.json`. Notes1.0.3 conservées, build44 attaché et enregistré, publication automatique après approbation pour tous les utilisateurs. La mise en ligne publique n’est pas encore revendiquée.
+**État lors de l’envoi : 1.0.3 (44), Waiting for Review**, constaté par Root après dialogue «1 Item Submitted», puis page de détail de l’examen. SubmissionID `7ed5f4cc-fe92-4b63-b8d0-174dd1cfa7a6`, date interface28novembre2026à21:59locale. Reçu sans données privées : `APPLE_REVIEW_SUBMITTED.json`. Notes1.0.3 conservées, build44 attaché et enregistré, publication automatique après approbation pour tous les utilisateurs. **Résultat final :1.0.3 publique au Canada, preuve en tête du rapport.**
 
 ## Android
 
@@ -32,12 +39,12 @@ Qualification finale **8/8 gatesPASS**, reçu `android/qualification-02/qualific
 
 Le parseur historique a été corrigé en **copie privée seulement** :0occurrence d’une ancre codée en dur ne signifiait pas deux environnements. Lecture structurelle HBC98, bornes et footer, shape table exacte ; logique du résolveur et des booléens inchangée. Delta relu par Root et reviewer indépendant. Parseur SHA256 `8f4b54c4fe18a2167456972f3bb02cc8a9a2906c8e77985a5f96dcb91ea00d0f`. Matrice **5/5PASS** : AndroidProd, iOSProd, Dev refusé commeProd, booléens modifiés avec footer recalculé refusés, footer corrompu refusé. Matrice SHA256 `778a18b2cdbcd6aa0c744b3dd0e22cb18ce9e2e49c0c9747c7d55c0c49fefa04`. AAB et source inchangés.
 
-**Google Play : envoi accepté, «Modifications en cours d’examen»**, après confirmation finale «Envoi des modifications pour examen». Release5 de production **23(1.0.3)**, déploiement100% sur les pays déjà ciblés, notesFR enregistrées. Les vérifications rapides automatiques sont encore en cours au dernier constat (18%, UI : maximum12minutes) ; Google indique que l’envoi à l’examen suit automatiquement leur fin. Aucune action d’envoi supplémentaire attendue ; aucune disponibilité publique encore revendiquée. Reçu `GOOGLE_REVIEW_SUBMITTED.json`.
+**État lors de l’envoi Google Play : «Modifications en cours d’examen»**, après confirmation finale «Envoi des modifications pour examen». Release5 de production **23(1.0.3)**, déploiement100% sur les pays déjà ciblés, notesFR enregistrées. Les vérifications rapides automatiques étaient en cours au constat initial (18%, UI : maximum12minutes) ; l’envoi à l’examen suivait automatiquement leur fin. Reçu `GOOGLE_REVIEW_SUBMITTED.json`. **Résultat final :1.0.3 publique au Canada, preuve en tête du rapport.**
 
 Root a téléversé l’AAB qualifié exact via le sélecteur natif CUA, après indisponibilité de l’API navigateur avant sélection de fichier ; puis constaté23(1.0.3) dans l’aperçu, aucune perte d’appareil compatible indiquée, release prête sans erreur bloquante. Pas de nouvelle clé ni permission d’extension. Publication gérée désactivée : mise en ligne automatique après approbation Google.
 
 ## Isolation et limites
 
-Les binaires stores doivent cibler `com.seconde.app`, Firebase `seconde-b47a6`, tous les flags émulateurs/QA/paiements/livraison/commerce faux. Aucun déploiement serveur requis pour ce lot UI, aucun secret ou contenu Prod copié vers Dev. La racine SDK56 avec travaux du fondateur reste intacte ; le candidat est dans `/tmp/seconde-v1-git-release-20261125`. Ne pas modifier le candidat tant que les builds gelés ne sont pas terminés.
+Les binaires stores ciblent `com.seconde.app`, Firebase `seconde-b47a6`, tous les flags émulateurs/QA/paiements/livraison/commerce faux. Aucun déploiement serveur requis pour ce lot UI, aucun secret ou contenu Prod copié vers Dev. La racine SDK56 avec travaux du fondateur reste intacte ; le candidat est dans `/tmp/seconde-v1-git-release-20261125`. La clôture du suivi n’a modifié que les rapports, aucun binaire ni runtime.
 
 Pilotage Chrome DOM indisponible après reprise (« debugger unattached ») ; accès natif CUA à Chrome fonctionnel, états des deux soumissions relus. Filtrer les champs privés avant toute émission d’AX : le retour natif Apple peut contenir les identifiants de revue en clair. Les deux onglets stores sont conservés comme résultats. Aucun takeover utilisateur, recorder ou capture en attente.
