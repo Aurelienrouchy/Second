@@ -4,7 +4,7 @@
 
 import { Dimensions, StyleSheet } from 'react-native';
 
-import { colors, components, fonts, radius, sizing, spacing } from '@/constants/theme';
+import { colors, components, fonts, radius, sizing, spacing, typography } from '@/constants/theme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 export const HERO_HEIGHT = SCREEN_WIDTH * 1.2;
@@ -64,18 +64,20 @@ export const articleStyles = StyleSheet.create({
 
   // ── Info Block (below images) ──
   infoBlock: {
-    paddingHorizontal: 24,
-    paddingTop: 28,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    gap: spacing.lg,
+  },
+  summary: {
+    gap: spacing.sm,
   },
 
-  // Brand + Category
+  // Brand, separated from the category details.
   brandCategory: {
     fontFamily: fonts.sansMedium,
-    fontSize: 10,
-    letterSpacing: 1.8,
-    textTransform: 'uppercase',
+    fontSize: typography.bodySmall.fontSize,
+    lineHeight: typography.bodySmall.lineHeight,
     color: colors.muted,
-    marginBottom: 6,
   },
 
   // Title
@@ -85,15 +87,14 @@ export const articleStyles = StyleSheet.create({
     lineHeight: 32,
     letterSpacing: -0.5,
     color: colors.charcoal,
-    marginBottom: 16,
   },
 
   // Price
   priceRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'baseline',
-    gap: 10,
-    marginBottom: 6,
+    gap: spacing.sm,
   },
   price: {
     fontFamily: fonts.displaySemiBold,
@@ -111,14 +112,15 @@ export const articleStyles = StyleSheet.create({
   // Engagement
   engagementRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 12,
-    marginBottom: 20,
+    columnGap: spacing.md,
+    rowGap: spacing.sm,
   },
   engagementItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: spacing.xs,
   },
   engagementText: {
     fontFamily: fonts.sans,
@@ -135,8 +137,7 @@ export const articleStyles = StyleSheet.create({
   tagsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
-    marginBottom: 24,
+    gap: spacing.sm,
   },
   tag: {
     paddingHorizontal: 12,
@@ -149,6 +150,13 @@ export const articleStyles = StyleSheet.create({
     fontSize: 13,
     letterSpacing: 0.3,
     color: colors.charcoal,
+  },
+  badgeFit: {
+    maxWidth: '100%',
+    flexShrink: 1,
+  },
+  badgeTextFit: {
+    flexShrink: 1,
   },
   packageTag: {
     paddingHorizontal: 12,
@@ -163,81 +171,80 @@ export const articleStyles = StyleSheet.create({
     color: colors.sage,
   },
 
-  // Description
+  // Sections own the spacing; optional texts leave no trailing margins.
+  section: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    paddingTop: spacing.md,
+    gap: spacing.md,
+  },
+  sectionTitle: {
+    ...typography.h2,
+    color: colors.charcoal,
+  },
+  detailsList: {
+    gap: spacing.sm,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    columnGap: spacing.md,
+    rowGap: spacing.xs,
+  },
+  detailLabel: {
+    ...typography.bodySmall,
+    color: colors.muted,
+    flexBasis: '30%',
+    flexGrow: 1,
+    flexShrink: 1,
+  },
+  detailValue: {
+    ...typography.bodySmall,
+    color: colors.charcoal,
+    flexBasis: '60%',
+    flexGrow: 2,
+    flexShrink: 1,
+  },
+  declaration: {
+    gap: spacing.sm,
+  },
   description: {
-    fontFamily: fonts.sans,
-    fontSize: 15,
-    lineHeight: 25,
+    ...typography.body,
     color: colors.foregroundSecondary,
-    marginBottom: 24,
   },
 
   // Delivery
-  deliveryRow: {
+  deliveryLocation: {
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 24,
-  },
-  deliveryCardShipping: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    padding: 12,
-    backgroundColor: colors.sageLight,
-    borderWidth: 1,
-    borderColor: 'rgba(122, 140, 110, 0.2)',
-    borderRadius: radius.sm,
-  },
-  deliveryCardPickup: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    padding: 12,
-    backgroundColor: colors.primaryLight,
-    borderWidth: 1,
-    borderColor: 'rgba(196, 96, 58, 0.15)',
-    borderRadius: radius.sm,
+    alignItems: 'flex-start',
+    gap: spacing.sm,
   },
   deliveryCardContent: {
     flex: 1,
-  },
-  deliveryCardTitle: {
-    fontFamily: fonts.sansMedium,
-    fontSize: 14,
-    color: colors.charcoal,
-  },
-  deliveryCardSub: {
-    fontFamily: fonts.sans,
-    fontSize: 12,
-    color: colors.muted,
-    marginTop: 1,
+    gap: spacing.sm,
   },
 
   // Section label
   sectionLabel: {
+    ...typography.bodySmall,
     fontFamily: fonts.sansMedium,
-    fontSize: 11,
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-    color: colors.muted,
-    marginBottom: 8,
+    color: colors.charcoal,
   },
 
   // Meetup spots
   spotsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
-    marginBottom: 24,
+    gap: spacing.sm,
   },
   spotChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    gap: spacing.sm,
+    maxWidth: '100%',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.border,
@@ -247,21 +254,17 @@ export const articleStyles = StyleSheet.create({
     marginRight: 2,
   },
   spotName: {
-    fontFamily: fonts.sans,
-    fontSize: 13,
+    ...typography.bodySmall,
     color: colors.charcoal,
+    flexShrink: 1,
   },
 
   // Seller card
   sellerCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.sm,
-    marginBottom: 24,
+    gap: spacing.md,
+    paddingVertical: spacing.sm,
   },
   sellerInfo: {
     flex: 1,

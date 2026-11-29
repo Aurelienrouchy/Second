@@ -3,26 +3,58 @@
  */
 
 import { APP_LOCALE } from '@/constants/locale';
+import { getCategoryInfoFromIds, getCategoryPath, getLeafCategoryLabel } from '@/data/categories-v2';
+import { getColorName } from '@/data/colors';
+import { getConditionLabel } from '@/data/conditions';
+import { getMaterialName } from '@/data/materials';
 import type { Article } from '@/types';
 
-/** Build tags from real Article fields: size, condition, color, material, pattern */
+/** Priority badges; descriptive attributes are displayed in the details list. */
 export const buildTags = (article: Article) => {
   const tags: string[] = [];
-  if (typeof article.size === 'string') tags.push(`Taille ${article.size} (système non déclaré)`);
-  else if (article.size?.value) tags.push(`Taille ${article.size.value} ${article.size.system || '(système non déclaré)'}`);
-  if (article.condition) tags.push(article.condition);
-  if (article.colors && article.colors.length > 0) {
-    article.colors.forEach((c) => tags.push(c));
-  } else if (article.color) {
-    tags.push(article.color);
+  // Historical documents can still carry an unqualified size string.
+  const size = article.size as Article['size'] | string;
+  if (typeof size === 'string' && size.trim()) tags.push(`Taille ${size} (système non déclaré)`);
+  else if (typeof size === 'object' && size?.value?.trim()) {
+    tags.push(`Taille ${size.value} ${size.system || '(système non déclaré)'}`);
   }
-  if (article.materials && article.materials.length > 0) {
-    article.materials.forEach((m) => tags.push(m));
-  } else if (article.material) {
-    tags.push(article.material);
-  }
-  if (article.pattern) tags.push(article.pattern);
+  if (article.condition?.trim()) tags.push(getConditionLabel(article.condition));
   return tags;
+};
+
+/** Keep canonical root + leaf, without parsing a translated breadcrumb. */
+export const getCompactCategoryLabel = (article: Article, fallbackLabel?: string): string => {
+  const ids = article.categoryIds ?? [];
+  const leaf = getLeafCategoryLabel(ids);
+  const path = ids.length ? getCategoryPath(ids[ids.length - 1]) : null;
+  let previousIndex = -1;
+  const coherent = path && ids.every(id => {
+    const index = path.indexOf(id);
+    if (index <= previousIndex) return false;
+    previousIndex = index;
+    return true;
+  });
+  if (leaf && coherent && path) {
+    const parent = getCategoryInfoFromIds([path[0]])?.displayName;
+    return parent && parent !== leaf ? `${parent} · ${leaf}` : leaf;
+  }
+  return article.category?.trim() || fallbackLabel?.trim() || '';
+};
+
+function attributeValues(values: string[] | undefined, legacy: string | undefined): string[] {
+  const present = values?.map(value => value.trim()).filter(Boolean) ?? [];
+  return present.length ? present : legacy?.trim() ? [legacy.trim()] : [];
+}
+
+/** Display-only labels; raw category and attribute values remain untouched. */
+export const buildDetailRows = (article: Article, fallbackCategory?: string) => {
+  const rows = [
+    {label: 'Catégorie', value: getCompactCategoryLabel(article, fallbackCategory)},
+    {label: 'Couleur', value: attributeValues(article.colors, article.color).map(getColorName).join(', ')},
+    {label: 'Matière', value: attributeValues(article.materials, article.material).map(getMaterialName).join(', ')},
+    {label: 'Motif', value: article.pattern?.trim() ?? ''},
+  ];
+  return rows.filter(row => row.value);
 };
 
 /** Compute discount percentage from price + originalPrice */

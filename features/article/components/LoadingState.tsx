@@ -17,34 +17,43 @@ const { width: SCREEN_W } = Dimensions.get('window');
 
 function LoadingStateComponent() {
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['left', 'right']}>
       {/* Hero image placeholder */}
       <Skeleton width="100%" height={SCREEN_W * 1.2} borderRadius={radius.none} />
 
       <View style={skeletonStyles.infoBlock}>
-        {/* Brand + Category */}
-        <Skeleton width="35%" height={10} style={skeletonStyles.gap12} />
+        {/* Brand */}
+        <Skeleton width="25%" height={13} style={skeletonStyles.gap8} />
         {/* Title */}
         <Skeleton width="75%" height={28} style={skeletonStyles.gap8} />
-        <Skeleton width="50%" height={28} style={skeletonStyles.gap16} />
+        <Skeleton width="50%" height={28} style={skeletonStyles.gap8} />
         {/* Price */}
-        <Skeleton width="30%" height={34} style={skeletonStyles.gap12} />
+        <Skeleton width="30%" height={34} style={skeletonStyles.gap8} />
+        {/* Size and condition */}
+        <View style={skeletonStyles.tagsRow}>
+          <Skeleton width={70} height={28} borderRadius={radius.none} />
+          <Skeleton width={90} height={28} borderRadius={radius.none} />
+        </View>
         {/* Engagement row */}
         <View style={skeletonStyles.row}>
           <Skeleton width={60} height={12} />
           <Skeleton width={60} height={12} />
           <Skeleton width={80} height={12} />
         </View>
-        {/* Tags */}
-        <View style={skeletonStyles.tagsRow}>
-          <Skeleton width={70} height={28} borderRadius={radius.none} />
-          <Skeleton width={90} height={28} borderRadius={radius.none} />
-          <Skeleton width={60} height={28} borderRadius={radius.none} />
+        {/* Details */}
+        <View style={skeletonStyles.section}>
+          <Skeleton width="30%" height={28} style={skeletonStyles.gap16} />
+          <Skeleton width="85%" height={19} style={skeletonStyles.gap8} />
+          <Skeleton width="70%" height={19} style={skeletonStyles.gap8} />
+          <Skeleton width="70%" height={19} />
         </View>
-        {/* Description lines */}
-        <Skeleton width="100%" height={14} style={skeletonStyles.gap6} />
-        <Skeleton width="100%" height={14} style={skeletonStyles.gap6} />
-        <Skeleton width="60%" height={14} style={skeletonStyles.gap16} />
+        {/* Description */}
+        <View style={skeletonStyles.section}>
+          <Skeleton width="45%" height={28} style={skeletonStyles.gap16} />
+          <Skeleton width="100%" height={14} style={skeletonStyles.gap8} />
+          <Skeleton width="100%" height={14} style={skeletonStyles.gap8} />
+          <Skeleton width="60%" height={14} />
+        </View>
         {/* Seller card */}
         <View style={skeletonStyles.sellerRow}>
           <Skeleton width={40} height={40} borderRadius={radius.full} />
@@ -61,17 +70,23 @@ function LoadingStateComponent() {
 const skeletonStyles = StyleSheet.create({
   infoBlock: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.md,
   },
   row: {
     flexDirection: 'row',
     gap: spacing.md,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.sm,
   },
   tagsRow: {
     flexDirection: 'row',
     gap: spacing.sm,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.sm,
+  },
+  section: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    paddingTop: spacing.md,
+    marginTop: spacing.lg,
   },
   sellerRow: {
     flexDirection: 'row',
@@ -81,14 +96,13 @@ const skeletonStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.sm,
+    marginTop: spacing.lg,
   },
   sellerInfo: {
     flex: 1,
   },
   gap4: { marginBottom: spacing.xs },
-  gap6: { marginBottom: 6 },
   gap8: { marginBottom: spacing.sm },
-  gap12: { marginBottom: 12 },
   gap16: { marginBottom: spacing.md },
 });
 

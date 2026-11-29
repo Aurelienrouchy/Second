@@ -1,5 +1,18 @@
 # Proposition — fiche article V1
 
+## Validation du fondateur — 28 novembre 2026
+
+Implémentation autorisée avec ces ajustements, qui priment sur la maquette et les recommandations initiales ci-dessous :
+
+- Conserver la **couleur et la typographie actuelles du prix** (Cormorant, couleur primaire), ainsi que le formatage du montant.
+- Conserver les **boutons actuels du bas**, leurs styles et leurs comportements.
+- Conserver le **style actuel des badges taille/état**, notamment « Très bon état » : contours existants, pas les aplats de la maquette.
+- Appliquer la marque seule au-dessus du titre, le regroupement des détails, la section Description et les espacements proposés.
+
+Cette validation porte sur le code et l’essai dans Seconde Dev. La publication stores reste suspendue jusqu’à un accord explicite distinct.
+
+## Proposition initiale (historique)
+
 Source lue : `/tmp/seconde-v1-git-release-20261125`, HEAD `7f4df608`. Proposition uniquement : aucun composant de l’application n’a été modifié, aucun build ou déploiement lancé pour cette proposition.
 
 La maquette `fiche-produit-avant-apres.png` illustre **la zone située sous la galerie**, avec un vêtement dessiné et des données fictives. La colonne actuelle est un schéma de sa hiérarchie, pas une capture fidèle de l’app. Les couleurs viennent des vrais tokens de `constants/theme.ts` et les polices des assets du projet.
