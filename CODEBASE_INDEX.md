@@ -441,6 +441,7 @@ Couche data Firestore + API. Fonctions pures, pas de hooks.
 | `authMergeService` | `authMergeService.ts` | Merge comptes (guest → auth) |
 | `userService` | `userService.ts` | CRUD profil utilisateur |
 | `publicUserProfileService` | `publicUserProfileService.ts` | DTO public et query commune messages/profil, cache propriétaire séparé, invalidation photo/visibilité ; API avis compatible via réexport |
+| `sellCameraPreparation` | `sellCameraPreparation.ts` | Préparation locale par ouverture, actions bloquées jusqu’à admission fraîche, intention Auth éphémère et diagnostics limités à la recette Dev |
 | `userAuthData` | `userAuthData.ts` | Lectures profil/préférences et retrait tokens au logout, module feuille sans dépendance au store auth |
 | `nativeStorageUpload` | `nativeStorageUpload.ts` | Envoi JPEG natif resumable avec métadonnées privées dès création, chemins UUID et gardes SDK/génération/contexte ; profil public explicitement borné au contrat existant, annonces et brouillons sans URL bearer |
 | `userStatsService` | `userStatsService.ts` | Stats utilisateur |

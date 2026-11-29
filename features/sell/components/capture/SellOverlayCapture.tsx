@@ -11,8 +11,8 @@
  *   onContinue  — hand captured photos to the parent for navigation
  */
 
-import React, { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import { ActivityIndicator, AppState, Keyboard, View, Text, StyleSheet, Alert, type LayoutChangeEvent } from 'react-native';
+import React, { useState, useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { AppState, Keyboard, View, Text, StyleSheet, Alert, type LayoutChangeEvent } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, interpolate, Easing } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -23,8 +23,10 @@ import { useNavigation } from 'expo-router';
 import { BlurView } from 'expo-blur';
 import { track } from '@/lib/analytics';
 import { auth } from '@/config/firebaseConfig';
-import { colors, fonts, spacing } from '@/constants/theme';
+import { animations, colors, fonts, spacing } from '@/constants/theme';
 import type { ImmersivePresentation } from '@/store/immersiveOverlayStore';
+import { persistPreparedCapture, type SellCameraPreparation } from '@/services/sellCameraPreparation';
+import { staleTradeOperation } from '@/services/tradeOperation';
 
 // CameraView wrapped for Reanimated so we can fade in the feed once it is ready.
 import draftService, { createEmptyDraft, ArticleDraft, hasDraftProgress } from '@/features/sell/services/draftService';
@@ -40,19 +42,26 @@ const AnimatedCameraView = Animated.createAnimatedComponent(CameraView);
 
 const MAX_PHOTOS = 5;
 const THUMB_CONTAINER_HEIGHT = 92;
-const CAMERA_FADE_DURATION = 260;
+const CAMERA_FADE_DURATION = animations.duration.normal;
+const readyPreparation = () => 'ready' as const;
+const noPreparationSubscription = () => () => {};
 
 interface SellOverlayCaptureProps {
   onClose: () => void;
   onContinue: (photos: string[]) => void;
   presentation?: ImmersivePresentation;
+  preparation?: SellCameraPreparation;
 }
 
-function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOverlayCaptureProps) {
+function SellOverlayCaptureInner({ onClose, onContinue, presentation, preparation }: SellOverlayCaptureProps) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const cameraRef = useRef<CameraView>(null);
+  const galleryAdmissionWait = useRef<(() => void) | null>(null);
   const [photoOwnerUid] = useState(() => auth.currentUser?.uid);
+  const preparationState = useSyncExternalStore(preparation?.subscribe ?? noPreparationSubscription,
+    preparation?.getSnapshot ?? readyPreparation, preparation?.getSnapshot ?? readyPreparation);
+  const preparationReady = preparationState === 'ready' && (preparation?.isAllowed() ?? true);
 
   const [photos, setPhotos] = useState<string[]>([]);
   const [permission, requestPermission] = useCameraPermissions();
@@ -65,11 +74,11 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
   const cameraEnabled = (permission?.granted ?? false) && active;
   const camera = useSellCamera(cameraEnabled);
   const interactive = useRef(false);
-  useLayoutEffect(() => { interactive.current = visible && active; }, [visible, active]);
+  useLayoutEffect(() => { interactive.current = visible && active && preparationReady; }, [visible, active, preparationReady]);
   useEffect(() => {
     const activity = AppState.addEventListener('change', state => setForeground(state === 'active'));
     const focus = navigation.addListener('focus', () => setFocused(true));
-    const blur = navigation.addListener('blur', () => setFocused(false));
+    const blur = navigation.addListener('blur', () => { galleryAdmissionWait.current?.(); setFocused(false); });
     return () => { activity.remove(); focus(); blur(); };
   }, [navigation]);
   const { facing, torchActive, isCapturing, onReady: markCameraReady, flip: flipCamera,
@@ -95,7 +104,7 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
   const handlePrivacyOpen = useCallback(() => { departureRevision.current += 1; }, []);
   useEffect(() => {
     captureMounted.current = true;
-    return () => { captureMounted.current = false; departureRevision.current += 1; };
+    return () => { captureMounted.current = false; departureRevision.current += 1; galleryAdmissionWait.current?.(); };
   }, []);
   useEffect(() => {
     if (!visible || !active) return;
@@ -113,21 +122,27 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
     if (presentation?.active === false) {
       draftInitActive.current = false;
       departureRevision.current += 1;
+      galleryAdmissionWait.current?.();
     }
   }, [presentation?.active]);
 
   const persistPhotos = useCallback(async () => {
     if (!draftHydratedRef.current || !captureMounted.current) return;
     if (photoSaveTimer.current) clearTimeout(photoSaveTimer.current);
-    draftService.assertCurrentOwner(photoOwnerUid);
-    await draftReadyRef.current;
-    if (!captureMounted.current) return;
-    draftService.assertCurrentOwner(photoOwnerUid);
-    const draft = draftRef.current ?? await draftService.loadDraft() ?? createEmptyDraft();
-    draftService.assertCurrentOwner(photoOwnerUid);
-    draftRef.current = await draftService.updateDraftPhotos(draft, photos);
-    draftService.assertCurrentOwner(photoOwnerUid);
-  }, [photos, photoOwnerUid]);
+    draftRef.current = await persistPreparedCapture({
+      preparation,
+      assertOwner: () => {
+        if (!captureMounted.current) throw staleTradeOperation();
+        draftService.assertCurrentOwner(photoOwnerUid);
+      },
+      read: async assertCurrent => {
+        await draftReadyRef.current;
+        assertCurrent();
+        return draftRef.current ?? await draftService.loadDraft() ?? createEmptyDraft();
+      },
+      write: draft => draftService.updateDraftPhotos(draft, photos),
+    });
+  }, [photos, photoOwnerUid, preparation]);
 
   const saveBeforeLeaving = useCallback(async (leave: () => void) => {
     if (leavingRef.current || !navigation.isFocused()) return;
@@ -155,11 +170,15 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
 
   const handleCameraReady = useCallback(() => {
     if (!markCameraReady()) return;
-    cameraOpacity.set(preparesInOverlay ? 1 : withTiming(1, {
+    preparation?.trace.mark('camera_ready');
+  }, [markCameraReady, preparation]);
+
+  useEffect(() => {
+    cameraOpacity.set(camera.ready ? withTiming(1, {
       duration: CAMERA_FADE_DURATION,
       easing: Easing.out(Easing.ease),
-    }));
-  }, [cameraOpacity, markCameraReady, preparesInOverlay]);
+    }) : 0);
+  }, [camera.ready, camera.mountKey, cameraOpacity]);
 
   const cameraStyle = useAnimatedStyle(() => ({
     opacity: cameraOpacity.value,
@@ -169,7 +188,12 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
   const hasPhotos = photos.length > 0;
   const showThumbStrip = hasPhotos || canTakeMore;
 
-  useLayoutEffect(() => { cameraOpacity.set(0); }, [camera.mountKey, cameraOpacity]);
+  useEffect(() => {
+    if (cameraEnabled) preparation?.trace.mark('camera_mount');
+  }, [cameraEnabled, camera.mountKey, preparation]);
+  useEffect(() => {
+    if (camera.ready && visible) preparation?.trace.mark('reveal');
+  }, [camera.ready, visible, preparation]);
   useEffect(() => {
     // A denied permission or native error is a real fallback, not a camera-ready signal.
     reportReady?.(active && (camera.ready || camera.error ||
@@ -201,9 +225,9 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
 
   // ── Initialize draft & restore photos ──
   useEffect(() => {
-    if (!entranceFinished) return;
+    if (!entranceFinished || !preparationReady || draftHydratedRef.current) return;
     let current = true;
-    const isCurrent = () => current && captureMounted.current && draftInitActive.current;
+    const isCurrent = () => current && captureMounted.current && draftInitActive.current && (preparation?.isAllowed() ?? true);
     const initDraft = async () => {
       try {
         draftService.assertCurrentOwner(photoOwnerUid);
@@ -229,18 +253,18 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
     };
     draftReadyRef.current = initDraft();
     return () => { current = false; };
-  }, [photoOwnerUid, entranceFinished]);
+  }, [photoOwnerUid, entranceFinished, preparationReady, preparation]);
 
   // Persist edits while staying on the screen; Continue/close flush immediately.
   useEffect(() => {
-    if (!entranceFinished || !draftHydrated || !active) return;
+    if (!entranceFinished || !draftHydrated || !active || !preparationReady) return;
     photoSaveTimer.current = setTimeout(() => {
       persistPhotos().catch(() => {
         if (__DEV__) console.error('Failed to save draft photos');
       });
     }, 300);
     return () => { if (photoSaveTimer.current) clearTimeout(photoSaveTimer.current); };
-  }, [persistPhotos, entranceFinished, draftHydrated, active]);
+  }, [persistPhotos, entranceFinished, draftHydrated, active, preparationReady]);
 
   // The native permission sheet must not interrupt the entering animation.
   useEffect(() => {
@@ -265,7 +289,7 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
   // ── Handlers ──
 
   const handleCapture = useCallback(async () => {
-    if (!interactive.current || !draftHydratedRef.current) return;
+    if (!interactive.current || !draftHydratedRef.current || preparation && !preparation.isAllowed()) return;
     const nativeCamera = cameraRef.current;
     if (!nativeCamera || !canTakeMore) return;
     const capture = beginCapture();
@@ -275,7 +299,7 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
         quality: 0.7,
         skipProcessing: false,
       });
-      if (!isCaptureCurrent(capture)) return;
+      if (!isCaptureCurrent(capture) || preparation && !preparation.isAllowed()) return;
       if (photo?.uri) {
         let added = false;
         setPhotos((prev) => {
@@ -300,17 +324,19 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
     } finally {
       finishCapture(capture);
     }
-  }, [canTakeMore, photos.length, beginCapture, isCaptureCurrent, finishCapture]);
+  }, [canTakeMore, photos.length, beginCapture, isCaptureCurrent, finishCapture, preparation]);
 
   const handleGalleryPress = useCallback(async () => {
-    if (!interactive.current || !draftHydratedRef.current || galleryPending.current) return;
+    if (!interactive.current || !draftHydratedRef.current || galleryPending.current || preparation && !preparation.isAllowed()) return;
     const remainingSlots = MAX_PHOTOS - photos.length;
     if (remainingSlots <= 0) return;
     galleryPending.current = true;
     const revision = departureRevision.current;
-    const isCurrent = () => {
+    const sdkUser = auth.currentUser;
+    const ownsResult = () => {
       try {draftService.assertCurrentOwner(photoOwnerUid);} catch {return false;}
-      return captureMounted.current && departureRevision.current === revision && navigation.isFocused();
+      return captureMounted.current && departureRevision.current === revision && navigation.isFocused() &&
+        auth.currentUser === sdkUser && preparation?.getSnapshot() !== 'closed';
     };
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
@@ -322,7 +348,32 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
         preferredAssetRepresentationMode:
           ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
       });
-      if (!isCurrent()) return;
+      if (!ownsResult()) return;
+      const gate = preparation;
+      // A native picker may return before the foreground admission finishes.
+      // Keep only this local result, fenced to its owner/opening/revision.
+      while (gate && !gate.isAllowed()) {
+        const admitted = await new Promise<boolean>(resolve => {
+          let stop = () => {};
+          let finished = false;
+          const cancel = () => finish(false);
+          function finish(allowed: boolean) {
+            if (finished) return;
+            finished = true; stop();
+            if (galleryAdmissionWait.current === cancel) galleryAdmissionWait.current = null;
+            resolve(allowed);
+          }
+          const check = () => {
+            if (!ownsResult()) finish(false);
+            else if (gate.isAllowed()) finish(true);
+          };
+          galleryAdmissionWait.current = cancel;
+          stop = gate.subscribe(check);
+          check();
+        });
+        if (!admitted || !ownsResult()) return;
+      }
+      if (!ownsResult()) return;
       if (!result.canceled && result.assets.length > 0) {
         const uris = result.assets.map((asset) => asset.uri);
         const added = uris.slice(0, remainingSlots);
@@ -346,11 +397,11 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
         });
       }
     } catch (error) {
-      if (!isCurrent()) return;
+      if (!ownsResult() || preparation && !preparation.isAllowed()) return;
       if (__DEV__) console.error('Error picking images:', error);
       Alert.alert('Import impossible', "Les photos n'ont pas pu être importées. Réessayez.");
     } finally {galleryPending.current = false;}
-  }, [photos.length, navigation, photoOwnerUid]);
+  }, [photos.length, navigation, photoOwnerUid, preparation]);
 
   const handleRemovePhoto = useCallback((index: number) => {
     if (!interactive.current || !draftHydratedRef.current) return;
@@ -363,8 +414,11 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
   }, [photos.length]);
 
   const handleClose = useCallback(() => {
-    if (!interactive.current) return;
-    if (!draftHydratedRef.current) {
+    if (!visible || !active || auth.currentUser?.uid !== photoOwnerUid) return;
+    // No photo has been adopted yet: closing an unchanged empty draft during
+    // revalidation needs no write and must cancel a waiting picker result.
+    if (!draftHydratedRef.current || preparation && !preparation.isAllowed() &&
+        photos.length === 0 && !hasDraftProgress(draftRef.current)) {
       draftInitActive.current = false;
       departureRevision.current += 1;
       onClose();
@@ -406,7 +460,7 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
     } else {
       void saveBeforeLeaving(onClose);
     }
-  }, [photos.length, onClose, saveBeforeLeaving]);
+  }, [photos.length, onClose, saveBeforeLeaving, visible, active, photoOwnerUid, preparation]);
 
   const handleContinue = useCallback(() => {
     if (!interactive.current || !draftHydratedRef.current) return;
@@ -418,17 +472,14 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
     void saveBeforeLeaving(() => onContinue(photos));
   }, [photos, onContinue, saveBeforeLeaving]);
 
-  const toggleCameraFacing = useCallback(() => { if (interactive.current) flipCamera(); }, [flipCamera]);
-  const toggleTorch = useCallback(() => { if (interactive.current) toggleCameraTorch(); }, [toggleCameraTorch]);
+  const toggleCameraFacing = useCallback(() => { if (visible && active && auth.currentUser?.uid === photoOwnerUid) flipCamera(); }, [visible, active, photoOwnerUid, flipCamera]);
+  const toggleTorch = useCallback(() => { if (visible && active && auth.currentUser?.uid === photoOwnerUid) toggleCameraTorch(); }, [visible, active, photoOwnerUid, toggleCameraTorch]);
 
   // ── Permission loading ──
 
   if (!permission) {
     return (
-      <View style={styles.container}>
-        <View style={styles.permissionLoading}>
-          <ActivityIndicator color={colors.cream} />
-        </View>
+      <View style={[styles.container, preparesInOverlay && styles.preparedContainer]}>
         <TopControls
           topInset={insets.top}
           photoCount={photos.length}
@@ -482,7 +533,7 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
           : undefined;
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, preparesInOverlay && styles.preparedContainer]}>
       {visible && <StatusBar style="light" />}
       {/* Camera full-screen — feed visible edge to edge.
           Starts at opacity 0 over the DS backdrop, fades in on onCameraReady
@@ -546,7 +597,7 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
                 photos={photos}
                 onRemovePhoto={handleRemovePhoto}
                 onGalleryPress={handleGalleryPress}
-                canAddMore={canTakeMore && draftHydrated}
+                canAddMore={canTakeMore && draftHydrated && preparationReady}
               />
             )}
           </Animated.View>
@@ -555,7 +606,7 @@ function SellOverlayCaptureInner({ onClose, onContinue, presentation }: SellOver
             <CameraControlsRow
               onPrivacyOpen={handlePrivacyOpen}
               onLayout={handleControlsLayout}
-              canTakeMore={canTakeMore && camera.ready && draftHydrated}
+              canTakeMore={canTakeMore && camera.ready && draftHydrated && preparationReady}
               isCapturing={isCapturing}
               hasPhotos={photos.length > 0}
               onCapture={handleCapture}
@@ -578,10 +629,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.deep,
   },
-  permissionLoading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+  preparedContainer: {
+    backgroundColor: colors.surfaceWarm,
   },
   blurTop: {
     position: 'absolute',

@@ -63,6 +63,7 @@ interface OverlayCycle {
   entranceFinished: boolean;
   closingGeneration?: number;
   isCurrent?: () => boolean;
+  revalidatePrepared?: (generation: number) => boolean;
   onDismiss?: () => void;
   onDismissed?: () => void;
 }
@@ -160,9 +161,12 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
       if (!isMounted.current || !cycle || cycle.id !== id) return null;
       const generation = getAuthSessionGeneration();
       const opening = (!cycle.contentMounted || !cycle.entranceFinished) && cycle.phase !== 'closing';
+      const preparedCurrent = cycle.prepared && cycle.phase !== 'closing' && cycle.revalidatePrepared
+        ? cycle.revalidatePrepared(generation) : null;
       if (!useImmersiveOverlayStore.getState().isActive ||
           cycle.uid !== useAuthStore.getState().authenticatedUid ||
-          (opening && (cycle.generation !== generation || (cycle.isCurrent && !cycle.isCurrent()))) ||
+          preparedCurrent === false ||
+          (opening && preparedCurrent !== true && (cycle.generation !== generation || (cycle.isCurrent && !cycle.isCurrent()))) ||
           (cycle.phase === 'closing' && cycle.closingGeneration !== generation)) {
         invalidateCycle();
         deactivate();
@@ -200,6 +204,7 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
           prepared: false,
           entranceFinished: false,
           isCurrent: opts?.isCurrent,
+          revalidatePrepared: opts?.revalidatePrepared,
           onDismiss: opts?.onDismiss,
         };
         setRenderCycle({ id, mountContent: false, prepareContent: false, entranceFinished: false, visible: false, active: true });
@@ -262,6 +267,10 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
       // completion must not leave the permission/close controls hidden.
       entranceDeadline.current = setTimeout(() => finishEntrance(id), ENTERING_TIME);
       startBreathing();
+      if (cycle.prepared) contentReveal.set(withTiming(1, {
+        duration: ENTERING_TIME,
+        easing: EASE_OUT_EXPO,
+      }));
       overlayProgress.set(withTiming(1, {
         duration: ENTERING_TIME,
         easing: EASE_IN_OUT,
@@ -275,7 +284,7 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
       // Start preparation behind the transition; the decorative Skia scene
       // may commit separately and must never hold the camera screen hostage.
       setRenderCycle(previous => previous?.id === id ? {...previous, prepareContent: true} : previous);
-    }, [getCurrentCycle, startBreathing, overlayProgress, warpProgress, finishEntrance]);
+    }, [getCurrentCycle, startBreathing, overlayProgress, warpProgress, finishEntrance, contentReveal]);
 
     const handleLayerLayout = useCallback((id: number) => {
       const cycle = getCurrentCycle(id);
@@ -410,7 +419,7 @@ const ImmersiveOverlay: React.FC<ImmersiveOverlayProps> = React.memo(
       });
       const activity = AppState.addEventListener('change', state => {
         const cycle = activeCycle.current;
-        if (cycle && !cycle.entranceFinished && state !== 'active') {
+        if (cycle && !cycle.entranceFinished && state !== 'active' && !cycle.revalidatePrepared) {
           invalidateCycle();
           deactivate();
         }

@@ -1,5 +1,7 @@
 # Correctifs caméra et profil — 28 novembre 2026
 
+> **VALIDATION PRODUIT REFUSÉE :** le fondateur signale une pause avant l’aperçu caméra. Builds43/22 annulés, aucun envoi. La recette V6 ci-dessous est fonctionnelle uniquement ; performances et accord utilisateur restent requis avant publication.
+
 ## Périmètre et source
 
 Candidat SDK57 isolé : `/tmp/seconde-v1-git-release-20261125`, branche `codex/v1-camera-profile-hotfix-20261128`, base `c81c9f0b`. Le workspace principal SDK56 et son Metro8081 sont conservés. Version production préparée : **1.0.3** ; application existante `com.seconde.app`. Le build App Store observé était **1.0.2(42)**. Au moment de cette recette, aucun nouveau binaire de production n'est encore envoyé.

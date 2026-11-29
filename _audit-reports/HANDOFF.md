@@ -1,55 +1,62 @@
-# Passation — 28 novembre 2026, correctif V1 caméra et profil
+# Passation — 28 novembre 2026, caméra V7-r2 sur iPhone
 
 ## Où en est le travail
 
-✅ Correctifs demandés implémentés dans le candidat SDK57 `/tmp/seconde-v1-git-release-20261125`, branche `codex/v1-camera-profile-hotfix-20261128`, base c81c9f0b. Runtime figé V6. ✅ Recette physique iPhone terminée : connexion Dev, premier Vendre, photo locale1/5 sans Enter, retrait0/5, fermetureAccueil ; recherchephoto commandes/flip/fermeture ; profil tiers et Articles/Avis. ✅ Android : replays caméra/profil documentés. 🔶 Commit/push, builds et soumission **1.0.3** en cours ; ne pas annoncer cette version en ligne. Aucun nouveau commit de cette session à cet instant.
+**STOP publication : attendre l'essai personnel et l'accord explicite du fondateur avant tout nouveau build store, upload ou examen. Les anciennes autorisations ne suffisent plus.**
 
-La racine SDK56 contient de nombreux changements du fondateur et un Metro8081 : ne pas intégrer son runtime dans la livraison ni réinitialiser main. Le candidat de publication SDK57 est la source autoritative. Autorisations persistantes du chat : corrections/tests, commit/push et mise à jour des stores ; pas de nouvelle approbation générique nécessaire. Aucun déploiement serveur requis pour ce hotfix client.
+✅ Les builds refusés ont été annulés : Android1.0.3(22), job2f39e5a4-a197-4ee4-84ff-66462e903ad5 CANCELED ; iOS1.0.3(43) local interrompu sans IPA. Signature temporaire entièrement nettoyée, preuve privée dans `ios103-attempts/ios103-attempt1/CANCELLATION_FINAL_VERIFICATION.json`. Aucun nouveau binaire envoyé ni revue soumise. Les versions publiées restent Apple1.0.2(42) et Google1.0.2(21).
+
+✅ Correctif de préparation caméra terminé : aperçu local parallèle au RPC, première Auth unifiée, course d'opacité corrigée, gardes de session et de persistance préservées. Revue indépendante et tests terminés. ✅ V7 Dev réinstallée et testée : Auth→dialogue notifications→caméra automatique, capture locale0→1→0 et fermeture, sans Enter ni upload.
+
+✅ Après essai, le fondateur a dit que l'animation semblait retirée et demandé prioritairement de retirer le loading. Les deux spinners précédant la caméra sont supprimés dans V7-r2. **V7-r2 est installée uniquement dans Seconde Dev sur l'iPhone**, données conservées. Redémarrage→Vendre→commandes visibles, loading absent, fermeture observés. Fondu350ms inchangé ; appréciation finale toujours en attente. Ne pas présenter sa fluidité comme validée.
+
+Source autoritative SDK57 : `/tmp/seconde-v1-git-release-20261125`, branche `codex/v1-camera-profile-hotfix-20261128`. Base poussée032eab2996edf7bc9d2724919e9c76a1d00c15fb ; consulter `git log` pour la sauvegarde finale du patch de performance. La racine `/Users/aurelien/dev/Second` reste SDK56 avec de nombreuses modifications du fondateur. Ne pas y copier le runtime ni réinitialiser main ; préserver son Metro8081.
 
 ## À lire en priorité
 
-| Fichier | Utilité |
+| Fichier | Ce qu'il établit |
 |---|---|
-| `_audit-reports/V1-CAMERA-PROFILE-HOTFIX-2026-11-28.md` dans le candidat | Corrections, recette finale, essais invalidés et limites |
-| `/tmp/seconde-v1-103-preflight-20261128/WORKFLOW_103_READONLY_PREPARATION.md` | Nouvelle livraison1.0.3 : EAS local iOS, cloud Android, contrôles avant envoi |
-| `/tmp/seconde-v1-camera-profile-hotfix-20261128/android/ANDROID_HOTFIX_QA.md` | QA Android, précision des révisions et problèmes du transport |
-| `/tmp/seconde-v1-camera-profile-hotfix-20261128/android/public-profile/PUBLIC_PROFILE_QA.md` | Profil public tiers, initiales et écarts16dp |
-| Rapports historiques `v1-local-qa-2026-11-25/` | Ancien code a4e et serveurs Prod115, ne pas relabelliser en nouvelles preuves |
+| `_audit-reports/V1-SELL-CAMERA-LATENCY-2026-11-28.md` | Correction, tests, artefact réellement installé et limites de mesure |
+| `_audit-reports/V1-CAMERA-PROFILE-HOTFIX-2026-11-28.md` | Correctifs antérieurs Home, recherche photo, avatar/profil et essais V6 invalidés |
+| `/tmp/seconde-v1-camera-profile-hotfix-20261128/APP_V7_FINAL_CHECKS.json` | Globale app normale0, source inchangée |
+| `/tmp/seconde-v1-camera-profile-hotfix-20261128/release-device-build-status-v7-r2.json` | Dernier binaire Dev et contrôles natifs/HBC/signature |
+
+`CLAUDE.md` renvoie déjà à cette passation. Les données, vidéos et logs privés ne vont jamais dans Git. La vidéo Auth brute contient le formulaire de test : ne pas l'ouvrir ni la diffuser.
 
 ## Baseline de santé
 
-Sur source V6 : appTSC0, functionsTSC0, frontières0, diffcheck0 ; Vitest app33fichiers/356tests PASS, sortie0. Jest229suites/2255tests PASS, aucun skip/todo/openHandle, MAIS les deux premiers processus sont sortis1 : getter Expo fetch initialisé pendant teardown et log après fermeture. Correctif de harness uniquement terminé dans jest.setup.js : **globale finale230suites/2256tests PASS,0skip/todo/openHandles=[], sortie normale0**, reçu jest-app-release-harness-fixed-exit.json. Runtime V6 inchangé. Ne pas décrire les premiers runs comme sortis0. Logs act/mocks non masqués.
+Correctif principal : **231suites/2274tests Jest PASS**,0échec/skip/todo,openHandles=[],sortie0 ; **33fichiers/356tests Vitest app PASS**,sortie0. AppTSC0,functionsTSC0,frontières0,diffcheck0.7suites/65tests ciblés verts avec RED avant corrections. Après la seule suppression de rendu des spinners : TSC et ESLint ciblé0,2suites/18tests capture/intégration PASS,sortie0 ; pas de répétition de la globale pour cette suppression visuelle.
 
-Functions global sous invocation actuelle :59fichiers FAIL,100PASS,17skip ;1061tests FAIL,1696PASS,186skip, sortie1. Source functions identique au subtree52813e2573d7486f2445fbe5850bf4e2d847dce8 et dépendances inchangées. Familles de fixtures examinées et limites dans rapport ; pas de rejeu indépendant de la base. Ni backend global ni sécurité ne sont qualifiés verts. Règles non rejouées car inchangées. Toute différence avec ces chiffres doit être investiguée avant attribution au travail en cours.
+Commandes exécutées : `npx tsc --noEmit`, functions `npx tsc --noEmit`, `npm run lint:boundaries`, `npx jest --runInBand --watchman=false`, `npx vitest run`. Backend global inchangé rouge lors du run précédent :59fichiersFAIL/100PASS/17skip,1061testsFAIL/1696PASS/186skip. Subtree functions52813e2573d7486f2445fbe5850bf4e2d847dce8 inchangé ; dépendances/règles inchangées. Aucun nouveau déploiement serveur. Sécurité non rejouée car inchangée. Tout écart doit être investigué avant attribution au travail courant.
 
-Commandes exécutées : `npx tsc --noEmit`, functions `npx tsc --noEmit`, `npm run lint:boundaries`, `npx jest --runInBand --watchman=false`, `npx vitest run`, functions `npx vitest run`. Les preuves finales app sont jest-app-release-harness-fixed.json et son reçu de sortie0 dans le dossier privé QA.
+Le harness Jest résout désormais le getter réel Expo fetch pendant le setup, sans requête réseau ni nouveau filtre de logs ; deux anciens processus avaient des assertions vertes mais exit1 au teardown. Ne pas les décrire comme sortis0.
 
 ## Ce qui reste à faire
 
-1. Globale Jest normale0 obtenue, rapport/chiffres mis à jour ; commiter/pousser le candidat. Aucune mutation Git destructive, pas de force/amend.
-2. Figer archives fraîches, inventaires et commit. Build iOS EAS LOCAL (quota cloud iOS épuisé) ; Android EAS cloud (4builds restants au préflight). Compteurs distants lus42/21, prochains attendus43/22, revalider au lancement.
-3. Contrôler les vrais artefacts1.0.3 : application com.seconde.app, Prod natif ET JS embarqué, QA/paiement/livraison/commerce/emulators fermés, source final figée et signature. Parser privé `verify-embedded-firebase-target.py` requiert7checks vrais, failclosed en cas d'ambiguïté.
-4. Envoyer nouvelle1.0.3 sur les fiches existantes ; Apple1.0.2(42) est déjà READY_FOR_SALE, ne pas retirer42. Nouvel envoi EAS ne suffit pas : attacher et soumettre la version Apple. Google actuel à relire. Pas de nouveau service account, accord ou projet à créer.
-5. Mettre à jour cette passation après les véritables reçus, avec IDs et statuts, puis pousser les preuves documentaires nécessaires.
+1. Recueillir l'essai du fondateur sur V7-r2. Son dernier message demande le retrait du loading ; il n'a donné aucun GO de publication. Ajuster ses remarques, conserver les gardes et tester la version concrète.
+2. Seulement après son accord explicite, préparer de nouveaux builds/provenances depuis le code final.43/22 sont consommés ; relever les compteurs. Les anciens helpers de publication sont figés sur032e/43 et ne conviennent plus. Ne pas les relabelliser.
+3. Les fiches1.0.3 sont des brouillons : Apple a28e24c7-57a4-4bbb-a02b-8c5f8c97543f, build=null ; Playrelease5, notesFR enregistrées et aucun nouveau AAB. Ne pas retirer les versions en ligne.
+4. La latence native de première image V7 reste NON QUALIFIÉE : objectif noir dans la vidéo et absence de métriques console. L'essai personnel et une scène éclairée sont nécessaires avant une affirmation de performance. La prise V6 après restart donne0,87s depuis premier changement visuel, pas depuis le toucher, et n'est pas un benchmark V7.
 
-## Pièges et preuves natives
+## Artefact actuellement installé
 
-**Cible embarquée** : premiers builds locaux avaient natif Dev mais JS Prod à cause du cache Metro. Ne pas utiliser leurs observations comme acceptation Dev. Erreur corrigée par cacheVersion tenant compte des env publiques ; matrice ReleaseDev→Prod→Dev3/3 sans reset global. Garde Application.applicationId avant toute initialisation Firebase (pas les seules extras manifest qui peuvent venir de Metro). Aucun compte/contenu Prod créé ou copié vers Dev. Installation de test réinitialisée proprement.
+Dev Release `com.seconde.app.dev`, Firebase `seconde-dev`, QAtrue, paiement/livraison/commerce/émulateursfalse.1108fichiers runtime comparés, source inchangée pendant le build, codesign0 et sept contrôles du vrai JS embarqué PASS. Source SHA b2402cb884042cac6c9297840f1f44ac7a1087643217d3c3d5227de6840af7ac ; JS SHA8ae09f0b0ecb2267bfe3cd5d97155ec74133454faa3772e783af17c85cf9598d. Mise à jour installée0 en conservant le compte et le brouillon Dev. App Store intacte.
 
-Dernière app physique valide : Dev Release JS SHA2561f57b7ee1229be8abe2ec58d0ab630bff992cfe649d85792c91ad4ccc96df881,1107fichiers runtime source vérifiés ; cible Dev et QAtrue, autres railsfalse, signature0. Client App Store préservé. Ce n'est pas l'IPA Prod signée finale. V4 avait encore un clavier invisible interceptant le déclencheur ; Enter était un diagnostic, pas un PASS. V6 a réussi sans ce contournement. Captures/logs/YAML privés sous `/tmp/seconde-v1-camera-profile-hotfix-20261128`.29étapes premierVendre/recherche et13profil observées mais pas rejouées intégralement. Deux alias temporaires de secrets Dev retirés ; valeurs originales du fichier ignoré préservées.
+Le client précédent ad10742c est la V7 avec spinner, et1f57 est la V6 refusée. Les premiers clients natifs Dev avaient par erreur du JSProd à cause du cache Metro ; ils sont invalidés. CacheVersion salée par env et identité Application.applicationId avant SDK corrigés ; ne pas retirer ces gardes. Aucun contenu, compte ou secret Prod copié en Dev.
 
-Pour les alertes système iPhone, `launch-app com.apple.springboard` expose le vrai dialogue AX, sans aller à l'accueil ; réenregistrer ensuite com.seconde.app.dev. Une capture ou un arbre AX peut être périmé après reactivation ; re-décrire. Une attente AX réussie ne prouve pas une commande visible : voir reproductionStore42. Android transportArgent pouvait garder une ancienne image ; captureADB indépendante nécessaire avant qualification. Ne pas arrêter tous les serveurs ni le Metro utilisateur8081. Metro QA8094 conservé.
+## Pièges utiles pour la reprise
 
-Les photos publiques null restent des initiales ; aucune fixture positiveURI native qualifiée. Vignette d'article dans Messages distincte de l'avatar de membre. Pas de reprise de snapshot privé dans le DTO public, ni de changement du consentement.
+- Les rapports d'agents peuvent être faux : vérifier avant agir, surtout avant suppression. Une réponse finale d'agent exige `followup_task` pour le réactiver ; `send_message` seul ne démarre pas son travail.
+- TSC ne voit pas chaînes jest.mock, imports type ou assertions UI : vérifier après déplacement. Tests de course RPC/opacity/galerie/verrou/read→write ont été RED avant GREEN.
+- Un arbre AX peut conserver une vue masquée ; Home présent n'exclut pas une caméra au-dessus. Regarder la vraie image avant de toucher. Un await de4938ms n'était pas une latence app.
+- Pour une alerte système iPhone, enregistrer com.apple.springboard ; les touches sur l'app derrière ne refusent pas l'alerte. Enregistreurs arrêtés. Aucun takeover navigateur en attente.
+- Le flux console devicectl s'est interrompu avec CoreDevice3 : zéro métrique SELL collectée, aucune absence d'erreur applicative prouvée. Ne pas déduire une première image d'un bouton blanc. Les diagnostics ajoutés restent limités à DevQA, sans PII ni nouvel analytics.
+- Preview local ne vaut pas admission : conserver UID/objet SDK/occurrence, fermeture irréversible et RPC frais avant actions. La galerie interrompue attend la gate puis adopte ou annule sans ghost. Pas de caméra permanente derrière Home.
+- Hooks auto-commit actifs ; ne pas réécrire l'historique. Pas reset/clean/checkout destructif sans stash et accord, pas force-push ni firebase--force. Les autorisations de push du chat persistent ; celles de nouveaux builds de publication sont suspendues jusqu'au GO du fondateur.
+- `.claude/skills/*` peut lier les skills partagés ; lire avant écrire. Ne pas arrêter le Metro utilisateur8081 ni tous les transports Argent. QA8094 peut rester disponible.
 
-Les agents peuvent se tromper : vérifier soi-même avant action, surtout avant suppression. tsc ne voit ni chaînes jest.mock ni imports type ni assertions UI ; vérifier après déplacement. Les tests nouveaux de régression ont été rouges avant correctifs. `.claude/skills/*` peut cibler les skills partagés : lire avant écrire. Hook auto-commit actif, ne pas réécrire l'historique. Jamais reset/clean/checkout destructif sans stash et accord ; pas de force-push ni firebase--force. Les autorisations explicites du chat permettent les push/stores demandés ; elles n'autorisent pas une modification serveur sans rapport avec le hotfix.
+Reçu d'effacement Prod historique expirant le25décembre2026 à22:55UTC, pas renouvelé ici. Aucun Datadog, nouveau service analytique, clé ou infrastructure ajouté.
 
-Reçu privé d'effacement Prod historique expire le25décembre2026 à22:55UTC ; pas renouvelé ici. Aucun Datadog, nouveau service analytique, clé ou infrastructure ajouté.
+## Décisions et attente du fondateur
 
-## Décisions et skills
-
-Aucune nouvelle décision fondateur pour le périmètre autorisé. S'il faut une intervention matérielle/connexion, expliquer le blocage concret. Skills appliquées : diagnose, react-native-best-practices, expo-deployment, guides Argent et second-handoff. Reprendre agents camera_sell_fix, production_binary_verification, v1_jest_repair, public_avatar_fix et android_hotfix_verification selon leurs responsabilités ; runtime figé, pas d'édition spontanée après build.
-
-## Attente du fondateur
-
-Corriger la recherchephoto bloquée, le premier Vendre/fondu, réduire l'espace Nouveautés et l'espace au-dessus de Contacter/S'abonner, fiabiliser l'avatar ; tester sur l'iPhone connecté, puis livrer la mise à jour existante. La recette physique est terminée et le fondateur peut réutiliser son téléphone. Ne pas terminer sur une simple promesse de publication si les builds et soumissions autorisés peuvent encore avancer.
+Il attend une ouverture naturelle après première installation/connexion, un fondu perceptible et aucun loading ajouté. V7-r2 est à sa disposition dans Seconde Dev ; publication arrêtée. Skills appliquées : diagnose, react-native-best-practices, guides Argent, expo-deployment, second-handoff. Agents camera_sell_fix et camera_open_latency_audit sont figés/terminés ; ne les réactiver que pour une demande concrète. Une validation technique Root ne remplace pas l'essai et le feu vert du fondateur.

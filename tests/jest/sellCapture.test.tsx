@@ -9,6 +9,8 @@ const mockTakePicture = jest.fn();
 const mockCameraMount = jest.fn();
 const mockCameraUnmount = jest.fn();
 const mockTimings: number[] = [];
+const mockSharedValues: Array<{get: () => number}> = [];
+let mockEarlyCameraReady = false;
 const mockNavigation = { isFocused: () => true, addListener: () => jest.fn() };
 let mockActivity: ((state: AppStateStatus) => void) | undefined;
 const originalActivity = AppState.currentState;
@@ -21,7 +23,9 @@ jest.mock('react-native-reanimated', () => {
   const official = jest.requireActual('react-native-reanimated/mock');
   const react = jest.requireActual<typeof import('react')>('react');
   return { ...official,
-    useSharedValue: (initial: number) => react.useState(() => official.useSharedValue(initial))[0],
+    useSharedValue: (initial: number) => react.useState(() => {
+      const value = official.useSharedValue(initial); mockSharedValues.push(value); return value;
+    })[0],
     withTiming: (value: number, config: { duration: number }) => { mockTimings.push(config.duration); return value; },
   };
 });
@@ -31,6 +35,7 @@ jest.mock('expo-camera', () => {
   const Camera = react.forwardRef<{ takePictureAsync: typeof mockTakePicture }, { onCameraReady: () => void }>((props, ref) => {
     react.useImperativeHandle(ref, () => ({ takePictureAsync: mockTakePicture }));
     react.useEffect(() => { mockCameraMount(); return () => { mockCameraUnmount(); }; }, []);
+    react.useLayoutEffect(() => { if (mockEarlyCameraReady) props.onCameraReady(); }, []);
     return react.createElement(View, {...props, testID: 'native-camera'});
   });
   return { CameraView: Camera, useCameraPermissions: () => [mockPermission, mockRequestPermission] };
@@ -54,7 +59,7 @@ import { SellOverlayCapture } from '@/features/sell/components/capture/SellOverl
 
 describe('gallery capture with camera denied', () => {
   beforeEach(() => {
-    jest.clearAllMocks(); mockTimings.length = 0;
+    jest.clearAllMocks(); mockTimings.length = 0; mockSharedValues.length = 0; mockEarlyCameraReady = false;
     mockPermission = { granted: false, status: 'denied', canAskAgain: false };
     AppState.currentState = 'active';
     jest.spyOn(AppState, 'addEventListener').mockImplementation((_event, listener) => {
@@ -76,6 +81,15 @@ describe('gallery capture with camera denied', () => {
     expect(onContinue).not.toHaveBeenCalled();
     await act(async () => finishSave());
     await waitFor(() => expect(onContinue).toHaveBeenCalledWith(['file:///gallery/selected.jpg']));
+  });
+
+  it('does not erase an early native-ready preview when the parent commits its session layout', async () => {
+    mockPermission = { granted: true, status: 'granted', canAskAgain: true };
+    mockEarlyCameraReady = true;
+    const screen = render(<SellOverlayCapture onClose={jest.fn()} onContinue={jest.fn()} />);
+    await act(async () => {});
+    expect(screen.getByTestId('sell-capture-button')).toBeEnabled();
+    expect(mockSharedValues[0].get()).toBe(1);
   });
 
   it('shows the prepared camera without presentation delay, but restores the draft before allowing photo edits', async () => {

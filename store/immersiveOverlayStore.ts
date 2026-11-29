@@ -9,6 +9,9 @@ export interface ImmerseOptions {
   component?: React.ReactNode;
   /** Recheck the opener's focus/frame after each deferred mounting step. */
   isCurrent?: () => boolean;
+  /** Opt-in prepared flow with its own closed action gate and fresh admission.
+   * It must fence native actor occurrence/focus and reject unrelated refreshes. */
+  revalidatePrepared?: (generation: number) => boolean;
   /** Called synchronously when this opening is dismissed or invalidated. */
   onDismiss?: () => void;
 }

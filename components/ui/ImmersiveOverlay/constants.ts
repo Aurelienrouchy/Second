@@ -5,7 +5,9 @@
  */
 
 /** Duration (ms) for the overlay entrance animation */
-export const ENTERING_TIME = 750;
+import { animations } from '@/constants/theme';
+
+export const ENTERING_TIME = animations.duration.slow;
 
 /** Duration (ms) for the overlay exit animation */
 export const EXITING_TIME = 500;

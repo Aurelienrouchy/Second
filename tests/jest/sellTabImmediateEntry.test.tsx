@@ -54,6 +54,7 @@ jest.mock('expo-router', () => {
   return {
     Tabs,
     useRouter: () => ({ push: mockPush }),
+    useNavigation: () => ({ isFocused: () => true, addListener: () => jest.fn() }),
     useFocusEffect: (callback: () => void | (() => void)) => react.useEffect(callback, [callback]),
   };
 });
@@ -61,7 +62,8 @@ jest.mock('@/store/authStore', () => {
   const { create } = jest.requireActual<typeof import('zustand')>('zustand');
   return {
     getAuthSessionGeneration: () => 1,
-    useAuthStore: create(() => ({ authenticatedUid: 'owner', user: { id: 'owner' } })),
+    useAuthStore: create(() => ({ authenticatedUid: 'owner', user: { id: 'owner' }, identityUser: { id: 'owner', isActive: true },
+      isLoading: false, identityError: false })),
   };
 });
 jest.mock('@/hooks/useAuth', () => ({
@@ -121,7 +123,7 @@ describe('Sell tab immediate shell', () => {
   });
   afterEach(() => jest.restoreAllMocks());
 
-  it('shows a shell before a suspended admission and draft read, without mounting capture', async () => {
+  it('prepares local capture while admission is suspended and keeps draft reads behind admission', async () => {
     const admission = deferred<void>();
     const draftRead = deferred<ArticleDraft | null>();
     mockAdmission.mockImplementationOnce(() => {
@@ -138,7 +140,7 @@ describe('Sell tab immediate shell', () => {
     await act(async () => admission.resolve());
     expect(mockLoadDraft).toHaveBeenCalledTimes(1);
     expect(useImmersiveOverlayStore.getState().contentComponent).toBeNull();
-    expect(useImmersiveOverlayStore.getState().preparedContent).toBeNull();
+    expect(useImmersiveOverlayStore.getState().preparedContent).toEqual(expect.any(Function));
     await act(async () => draftRead.resolve(null));
     expect(useImmersiveOverlayStore.getState().preparedContent).toEqual(expect.any(Function));
     expect(screen.queryByText('Capture mounted')).toBeNull();
@@ -170,7 +172,7 @@ describe('Sell tab immediate shell', () => {
     const shell = screen.getByTestId('immersive-overlay-layer');
     const obsoleteModalDismiss = screen.UNSAFE_getByType(Modal).props.onRequestClose;
     expect(useImmersiveOverlayStore.getState().contentComponent).toBeNull();
-    expect(useImmersiveOverlayStore.getState().preparedContent).toBeNull();
+    expect(useImmersiveOverlayStore.getState().preparedContent).toEqual(expect.any(Function));
     fireEvent.press(screen.getByTestId('draft-resume-button'));
     await waitFor(() => expect(useImmersiveOverlayStore.getState().preparedContent).toEqual(expect.any(Function)));
     expect(screen.getByTestId('immersive-overlay-layer')).toBe(shell);

@@ -153,7 +153,7 @@ const Overlay: React.FC<OverlayProps> = React.memo(function Overlay({
                   accessibilityLabel="Fermer la vente"
                   onPress={() => onPendingCancel(cycleId)}
                 >
-                  <Ionicons name="close" size={spacing.lg} color={colors.charcoal} />
+                  <Ionicons name="close" size={spacing.md + spacing.xs} color={colors.charcoal} />
                 </Pressable>
               </View>
             </SafeAreaView>
@@ -182,12 +182,12 @@ const styles = StyleSheet.create({
     zIndex: 1001,
   },
   pendingControls: {
-    alignSelf: 'flex-end',
+    alignSelf: 'flex-start',
     marginTop: spacing.sm,
-    marginRight: spacing.md,
+    marginLeft: spacing.md + spacing.xs,
   },
   pendingClose: {
-    padding: spacing.sm + spacing.xs,
+    padding: spacing.sm,
   },
 });
 

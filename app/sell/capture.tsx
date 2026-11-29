@@ -32,7 +32,7 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { track } from '@/lib/analytics';
 import { auth } from '@/config/firebaseConfig';
-import { colors, fonts, radius, spacing } from '@/constants/theme';
+import { animations, colors, fonts, radius, spacing } from '@/constants/theme';
 import { Skeleton } from '@/components/ui/Skeleton';
 import BlurOverlay from '@/features/sell/components/shared/BlurOverlay';
 import CameraGuides from '@/features/sell/components/shared/CameraGuides';
@@ -158,14 +158,15 @@ export default function CaptureScreen() {
   }));
 
   const handleCameraReady = useCallback(() => {
-    if (!markCameraReady()) return;
-    cameraOpacity.set(withTiming(1, {
-      duration: 260,
-      easing: Easing.out(Easing.cubic),
-    }));
-  }, [cameraOpacity, markCameraReady]);
+    markCameraReady();
+  }, [markCameraReady]);
 
-  useEffect(() => { cameraOpacity.set(0); }, [camera.mountKey, cameraOpacity]);
+  useEffect(() => {
+    cameraOpacity.set(camera.ready ? withTiming(1, {
+      duration: animations.duration.normal,
+      easing: Easing.out(Easing.cubic),
+    }) : 0);
+  }, [camera.ready, camera.mountKey, cameraOpacity]);
 
   // ── Thumb container height animation ──
   const thumbContainerHeight = useSharedValue(0);
